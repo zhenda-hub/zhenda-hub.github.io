@@ -9,6 +9,7 @@
 - 主题 Topics: 编程 Programming · AI · NAS / 自托管 Self-hosting · Hugo 建站 · 个人成长 Personal Growth · 圣经学习 Bible Study
 
 ## 站点地图 Site Map
+- [项目 Projects](https://zhenda-hub.github.io/projects/)
 
 ## 文章 · Posts
 - [文件消失？原来是 Defender 干的](https://zhenda-hub.github.io/posts/system/defender-quarantine-restore/)
