@@ -32,16 +32,6 @@ showComments = true
 - 电子游戏
 - 音乐和艺术
 
-## 个人项目
-
-- Django项目
-  - [记事本网站](http://134.175.124.152:8000/groups/)
-  - [项目管理网站](http://134.175.124.152:8200/admin)
-- Pyqt5项目
-  - [天命之选](https://gitee.com/zhenda/random_recipe)
-- Nas网站
-  - [Nas世界](https://zhenda-hub.github.io/my-docker-files/)
-
 ## 联系方式
 
 如果你有任何问题、建议或者只是想跟我交流，都可以通过以下方式联系我：
