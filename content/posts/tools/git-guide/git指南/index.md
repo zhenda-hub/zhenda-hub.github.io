@@ -570,197 +570,137 @@ git push
 
 ### github 工具
 
-deepwiki.com
-gitingest.com
+顺手记的几个站点：deepwiki.com、gitingest.com（读仓库源码、生成索引，比翻源码快）。
 
-````
+#### 装 git 配 ssh
 
--   基础
+装完先配密钥，之后 pull / push 不用输密码：
 
-    -   下载 git软件
-    -   ssh
-        -   作用
-            -   免密码 pull push 代码
-        -   安装后，配置密钥
-            -   ssh-keygen -t rsa -C '你的邮箱地址'
-                -   生成 ssh
-        -   在网站创建远程仓库
-            -   添加 ssh 公钥 (pub)
-            -   仓库名后缀
-    -   创建远程仓库
+```bash
+ssh-keygen -t rsa -C '你的邮箱地址'
+```
 
-        -   命名规则
-            -   小写字符，中横线
-        -   开源协议类型
-            -   ![开源协议](imgs/licenses.jpg)
+生成的公钥 `id_rsa.pub` 全文粘到 GitHub 的 Settings → SSH and GPG keys。
 
-    -   创建本地仓库
+#### 建远程仓库
 
-        ```bash
-        # 克隆，初始化二选一
-        # 克隆
-        git clone 远程的 ssh
-        # 初始化
-        git remote add origin sshxxx
-        git push --set-upstream origin main
-        ```
+仓库名用小写字母加中横线。建仓时选一个开源协议，选不准就看这张图：
 
+{{< figure src="imgs/licenses.jpg" alt="常见开源协议" caption="常见开源协议" >}}
 
--   进阶
-    -   多个远程仓库关联
-        -   fork
-            -   获取别人远程仓库，创建一个副本仓库
-            -   命令
-                -   建立联系
-                    -   查
-                        -   git remote -v
-                    -   增
-                        -   git remote add upstream xxxx
-                            -   添加上游仓库
-                    -   改
-                        -   git remote set_url upstream xxxx
-                    -   删
-                        -   git remote remove upstream
-                -   拉代码
-                    -   git fetch upstream
-                    -   git pull upstream dev
-                -   推代码
-        -   pull request
-            -   发给别人远程仓库进行代码合并
+建完回到本地，克隆和初始化二选一：
 
-    -   增删改查
-            -   git reflog 分支名
-                -   按照分支查询
-                    -   越往下 越老版本
-        -   撤回
-            -   git reset
-                -   版本号
-                -   HEAD~1
-            -   git reset --hard
-                -   版本号
-                -   origin/分支名
-        -   增删改
-            -   本地仓库
-                -   看修改内容
-                    -   git status
-                        -   查看暂存区
-                    -   查看区别
-                        -   比较分支
-                            -   git diff 分支 1 分支 2 文件路径
-                            -   git diff 要比较的分支
-                            -   git diff branch1 branch2 --stat
-                        -   比较 commit
-                            -   git diff commitid1 commitid2
-                        -   git diff
-                            -   工作区和暂存区区别
-                        -   git diff --cached
-                            -   本地仓库和暂存区区别
-                -   编辑
-                    -   新建
-                        -   git add
-                            -   .
-                                -   所有文件
-                            -   文件名
-                    -   删除文件
-                        -   保留工作区的文件
-                            -   git rm -r --cached .
-                                -   远程仓库上传错了，就用这个删除
-                            -   git rm --cached 文件
-                        -   git rm -f 文件名
-                    -   撤销
-                        -   撤销工作区操作
-                            -   git checkout -- .
-                                -   工作区不要了
-                            -   git checkout -- 文件名
-                        -   撤销暂存区 add
-                            -   git reset
-                        -   撤销 commit 到 add
-                            -   git reset --soft id
-                        -   撤销 commit 到 0
-                            -   git reset --hard id
-                -   本地提交
-                    -   撤销远程提交
-                        -   git revert id1 id2
-                    -   git commit --amend -m“”
-                        -   commit 写错了，重新提交
-                    -   提交已经 git add 的文件, 不用再次 git add
-                        -   git commit -am ''
-            -   上传操作
-                -   拉去最新远程代码
-                    -   git pull --rebase origin 远程分支
-                    -   git pull origin 远程分支
-                        -   处理冲突
-                            -   编辑代码重新提交 或 git rebase --skip
-                        -   -u 表示默认远程分支
-                    -   上传
-                        -   git push origin 远程分支
-                        -   git push --force
-                            -   强制推送 reset 后的代码
-                    *   git config --global push.default simple
-                        -   设置默认
-    -   分支
-        -   概念
-            -   master
-                -   对外发布的版本，是主分支
-            -   dev
-                -   在测试版写，写好了放到 master
-            -   其他分支
-                -   按照功能或问题来创建分支
-        -   每一次开发，创建一个分支，合入后删除分支
-        -   需要远程共享代码时
-            -   远程仓库和本地仓库的分支一致
-            -   查看
-                -   git remote prune origin
-                    -   删除不存在的远程分支
-                    -   git branch
-                        -   查看本地所有分支
-                        -   退出
-                            -   q
-                    -   git branch -r
-                        -   查看远程分支
-                    -   git branch -vv
-                        -   查看分支的映射关系
-                        -   git branch -u origin/xxx xxx
-                            -   绑定本地分支和远程分支
-                    -   git branch -a
-                        -   查看本地和远程分支
-            -   创建
-                -   创建本地分支
-                    -   git checkout -b 分支名
-                        -   创建并切换分支
-                    -   git branch 分支名
-                        -   在这个分支基础上创建分支
-                    -   有一个本地分支
-                        -   git push -u origin 分支名
-                            -   创建并绑定
-                    -   有一个远程分支
-                        -   git fetch
-                        -   2 选 1
-                            -   git checkout 同名的分支名
-                            -   git checkout -b 本地分支 origin/远程分支
-                                -   创建本地分支并拉取
-                -   本地远程分支关联
-                    -   git branch --set-upstream-to=origin/main main
-            -   删
-                -   删除本地分支
-                    -   git branch -d 分支名
-                -   删除远程分支
-                    -   git push origin -d 分支名
-            -   改
-                -   切换分支
-                    -   git checkout 想切换的分支
-            -   合并
-                -   git pull
-                -   git merge 本地或远程分支名
-                    -   保持最新代码！！！！！！！！！
-                    -   需要保持一个版本差异
-                    -   远程分支
-                        -   origin/dev
-                -   git rebase
+```bash
+# 克隆已有仓库
+git clone 远程的 ssh
 
+# 或者：本地目录直接初始化
+git remote add origin sshxxx
+git push --set-upstream origin main
+```
 
+#### 关联多个远程仓库（fork）
 
-````
+fork 是拿到别人仓库的副本；改完发 pull request 让别人合并。
+
+```bash
+git remote -v                         # 查当前远程
+git remote add upstream xxxx          # 添加上游仓库
+git remote set-url upstream xxxx      # 改上游地址
+git remote remove upstream            # 删上游
+git fetch upstream                    # 拉上游代码
+git pull upstream dev
+```
+
+#### 看改动、提交、撤回
+
+```bash
+git status                      # 暂存区状态
+git diff                        # 工作区 vs 暂存区
+git diff --cached               # 暂存区 vs 本地仓库
+git diff 分支1 分支2 --stat      # 比较两个分支
+git diff commitid1 commitid2    # 比较两个 commit
+
+git add .                       # 所有文件
+git add 文件名
+git commit -am ''               # 已 add 过的文件，不用再次 add
+git commit --amend -m ""        # commit 写错了，重新提交
+git revert id1 id2              # 撤销远程提交
+```
+
+删除文件分两种，只从索引里删还是连本地一起删：
+
+```bash
+git rm -r --cached .      # 远程仓库多传了，从索引删掉，本地保留
+git rm --cached 文件
+git rm -f 文件名          # 本地也删
+```
+
+撤销按影响范围从小到大：
+
+```bash
+git checkout -- .         # 丢掉工作区改动
+git checkout -- 文件名
+git reset                 # 撤销 add，改动回到工作区
+git reset --soft id       # 撤销 commit，改动回到暂存区
+git reset --hard id       # 撤销 commit，改动全丢
+git reflog 分支名         # 按分支查历史，越往下越老
+```
+
+#### 推送与拉取
+
+```bash
+git pull origin 远程分支
+git pull --rebase origin 远程分支
+git push origin 远程分支
+git push --force          # 强制推送 reset 之后的代码
+git config --global push.default simple
+```
+
+`-u` 表示把当前分支绑成默认远程分支。冲突时要么改完代码重新提交，要么 `git rebase --skip`。
+
+#### 分支
+
+master 对外发布，dev 上写好了再合进 master，其余按功能或问题单独开，合入后删掉。
+
+查看：
+
+```bash
+git branch                # 本地分支（q 退出）
+git branch -r             # 远程分支
+git branch -a             # 本地 + 远程
+git branch -vv            # 分支映射关系
+git remote prune origin   # 清理已不存在的远程分支
+```
+
+创建与绑定：
+
+```bash
+git branch 分支名                        # 在当前分支基础上建
+git checkout -b 分支名                   # 建并切换
+git push -u origin 分支名                # 建远程分支并绑定
+git branch -u origin/xxx xxx             # 绑定本地与远程
+git branch --set-upstream-to=origin/main main
+```
+
+远程已有分支时，`git fetch` 之后二选一：
+
+```bash
+git checkout 同名分支名
+git checkout -b 本地分支 origin/远程分支
+```
+
+切换、合并、删除：
+
+```bash
+git checkout 想切换的分支
+git merge 本地或远程分支名
+git rebase
+git branch -d 分支名        # 删本地分支
+git push origin -d 分支名   # 删远程分支
+```
+
+> 合并前必须拉最新代码，否则冲突不断。
 
 ## 文件类型
 
