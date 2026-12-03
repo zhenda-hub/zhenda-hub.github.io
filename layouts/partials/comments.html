@@ -1,11 +1,7 @@
-{{- /* 文末赞助按钮：URL 只在 languages.zh-CN.toml 的 params.author.links 里维护一处 */ -}}
-{{- $bmc := "" -}}
-{{- range site.Params.Author.links -}}
-  {{- with .buymeacoffee -}}{{- $bmc = . -}}{{- end -}}
-{{- end -}}
-{{- with $bmc -}}
-  <div class="bmc-wrap">
-    <a class="bmc-btn" href="{{ . }}" target="_blank" rel="noopener noreferrer">☕ 请我喝杯咖啡</a>
+{{- /* 文末赞助按钮：URL 在 languages.zh-CN.toml 的 params.tip.paypal 里 */ -}}
+{{- with site.Params.tip.paypal -}}
+  <div class="tip-wrap">
+    <a class="tip-btn" href="{{ . }}" target="_blank" rel="noopener noreferrer">☕ 请我喝杯咖啡</a>
   </div>
 {{- end -}}
 

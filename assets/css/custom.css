@@ -1295,11 +1295,11 @@ html.dark .series-stats__name { color: rgb(var(--color-neutral-300)); }
 
 /* ---------- 文末赞助按钮（layouts/partials/comments.html）---------- */
 /* 禁用渐变：公众号转载会把计算样式内联，微信对渐变底报错 */
-.bmc-wrap{margin:2rem 0 1.5rem;text-align:center;}
-.bmc-btn{display:inline-flex;align-items:center;gap:.4em;padding:.62em 1.4em;border-radius:999px;
+.tip-wrap{margin:2rem 0 1.5rem;text-align:center;}
+.tip-btn{display:inline-flex;align-items:center;gap:.4em;padding:.62em 1.4em;border-radius:999px;
   border:1px solid rgba(176,125,24,.45);background-color:rgba(176,125,24,.10);color:#b07d18;
   font-size:15px;font-weight:600;line-height:1.4;text-decoration:none;
   transition:background-color .2s,color .2s,border-color .2s;}
-.bmc-btn:hover{background-color:rgba(176,125,24,.20);color:#8a6112;border-color:rgba(176,125,24,.65);}
-html.dark .bmc-btn{color:#c9a961;background-color:rgba(201,169,97,.12);border-color:rgba(201,169,97,.42);}
-html.dark .bmc-btn:hover{background-color:rgba(201,169,97,.22);color:#e3cfa0;}
+.tip-btn:hover{background-color:rgba(176,125,24,.20);color:#8a6112;border-color:rgba(176,125,24,.65);}
+html.dark .tip-btn{color:#c9a961;background-color:rgba(201,169,97,.12);border-color:rgba(201,169,97,.42);}
+html.dark .tip-btn:hover{background-color:rgba(201,169,97,.22);color:#e3cfa0;}
