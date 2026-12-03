@@ -12,7 +12,7 @@
 - [项目 Projects](https://zhenda-hub.github.io/projects/)
 
 ## 文章 · Posts
-- [不用微服务的分布式：单机撑到哪，加机器后多出哪些问题](https://zhenda-hub.github.io/posts/tech/distributed-without-microservices/)
+- [分布式不必是微服务：单机撑到哪，加机器后多出哪些问题](https://zhenda-hub.github.io/posts/tech/distributed-without-microservices/)
 - [幂等键：让重试不多扣一次钱](https://zhenda-hub.github.io/posts/tech/idempotency/)
 - [《长征 3D》—— 用五分钟走完二万五千里](https://zhenda-hub.github.io/posts/games/changzheng-3d/)
 - [文件消失？原来是 Defender 干的](https://zhenda-hub.github.io/posts/system/defender-quarantine-restore/)
