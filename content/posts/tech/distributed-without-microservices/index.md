@@ -1,5 +1,5 @@
 +++
-title = '不用微服务的分布式：单机撑到哪，加机器后多出哪些问题'
+title = '分布式不必是微服务：单机撑到哪，加机器后多出哪些问题'
 description = "一份一模一样的代码复制十份就能撑到百万 DAU；难的不是加机器，是加完之后本来免费的那九项保证全部失效。"
 date = 2026-12-04T01:54:26+08:00
 draft = false
@@ -258,7 +258,7 @@ featureimage = "featured.webp"
 
 先看全貌：请求从哪进来、状态放在哪里、哪些东西不能混部。
 
-<img src="diagram-arch.png" alt="不用微服务的分布式架构图：入口逐层剥、应用副本平等、共享状态层收口、定时任务每次触发抢锁" style="display:block;width:100%;max-width:720px;margin:1.2rem auto">
+<img src="diagram-arch.png" alt="不加微服务的分布式架构图：入口逐层剥、应用副本平等、共享状态层收口、定时任务每次触发抢锁" style="display:block;width:100%;max-width:720px;margin:1.2rem auto">
 
 图里只有三件事：**入口是逐层剥的、应用副本之间完全平等、所有需要共享的东西都在底部那个框里。** 落地时要回答的问题就一个：这些共享组件够不够撑住你现在的量。
 
