@@ -200,7 +200,7 @@ body { background:#dcdcdc; font-family:"Noto Serif SC","Source Han Serif SC","So
 .cover--hero .cover__title .kw { display:block; font-size:112px; line-height:1.18; letter-spacing:-.01em; }
 .cover--hero .cover__sub { font-size:33px; }
 .figgrid { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
-.figgrid img { width:100%; height:820px; object-fit:cover; object-position:center 42%; border-radius:12px; display:block; }
+.figgrid img { width:100%; height:820px; object-fit:cover; object-position:top center; border-radius:12px; display:block; }
 .figgrid--one { grid-template-columns:1fr; }
 .figgrid--one img { height:700px; }
 .figgrid--three { grid-template-columns:repeat(3,1fr); }
@@ -498,6 +498,164 @@ def parse_prose(md_path: Path) -> tuple[dict, list[dict]]:
     return fm, cards
 
 
+def _img_srcs(text: str) -> list[str]:
+    """按出现顺序取出 <img src> 与 {{< figure src >}} 的地址。"""
+    q = chr(39) + chr(34)
+    hits: list[tuple[int, str]] = []
+    for pat in ("<img[^>]*src=[" + q + "]([^" + q + "]+)[" + q + "]",
+                r"\{\{<\s*figure[^>]*src=[" + q + "]([^" + q + "]+)[" + q + "]"):
+        for mm in re.finditer(pat, text):
+            hits.append((mm.start(), mm.group(1)))
+    return [src for _, src in sorted(hits)]
+
+
+def parse_speech(md_path: Path, per_card: int = 3,
+                 img_map: dict[int, str] | None = None,
+                 notes: dict[str, str] | None = None) -> tuple[dict, list[dict]]:
+    """台词/演讲类文章：引用块拆成「中文 + 英文」句卡，配剧照与手写主旨。
+
+    - 引用块里用单个 `>` 空行分隔每句：第一行中文，其余行英文
+    - 每个引用块独立成卡组，组内每 per_card 句一张卡
+    - 主旨只在卡组末卡，key 是「该组最后一句中文」，来自 notes.txt，**不自动抽正文**
+    - 剧照按文件出现顺序逐张配给卡片
+    """
+    raw_text = md_path.read_text(encoding="utf-8")
+    fm = {}
+    m = re.match(r"\+\+\+(.*?)\+\+\+", raw_text, re.S)
+    if m:
+        for line in m.group(1).splitlines():
+            kv = re.match(r"\s*(\w+)\s*=\s*(.+)", line)
+            if kv:
+                fm[kv.group(1)] = kv.group(2).strip().strip("'\"")
+        raw_text = raw_text[m.end():]
+
+    pool = _img_srcs(raw_text)
+    notes = notes or {}
+    lines = raw_text.splitlines()
+    cards: list[dict] = []
+    title = ""
+    stanzas: list[tuple[str, str]] = []
+    idx = 0
+
+    def flush():
+        nonlocal stanzas, idx
+        if not stanzas:
+            return
+        chunks = [stanzas[i:i + per_card] for i in range(0, len(stanzas), per_card)]
+        note = notes.get(chunks[-1][-1][0], "")
+        for k, chunk in enumerate(chunks):
+            cards.append({
+                "type": "speech",
+                "title": title,
+                "stanzas": chunk,
+                "img": pool[idx] if idx < len(pool) else "",
+                "note": note if k == len(chunks) - 1 else "",
+            })
+            idx += 1
+        stanzas = []
+
+    i, n = 0, len(lines)
+    while i < n:
+        stripped = lines[i].strip()
+        if stripped.startswith(">"):
+            if stanzas:
+                flush()
+            block: list[str] = []
+            while i < n and lines[i].strip().startswith(">"):
+                block.append(lines[i].strip())
+                i += 1
+            cur: list[str] = []
+            for b in block:
+                body = b.lstrip(">").strip()
+                if body == "":
+                    if cur:
+                        stanzas.append((cur[0], " ".join(cur[1:])))
+                        cur = []
+                else:
+                    cur.append(body)
+            if cur:
+                stanzas.append((cur[0], " ".join(cur[1:])))
+            continue
+        h = re.match(r"^#{2,3}\s+(.+)$", stripped)
+        if h:
+            flush()
+            title = re.sub(r"^\d+\s*·\s*", "", strip_md(h.group(1)))
+        i += 1
+
+    flush()
+    used: set[str] = set()
+    for no, frag in (img_map or {}).items():
+        if not (1 <= no <= len(cards)):
+            continue
+        card = cards[no - 1]
+        card["_fixed"] = True
+        if frag == "-":
+            card["img"] = ""
+            continue
+        picked = []
+        for part in [x for x in frag.split(",") if x]:
+            hit = next((x for x in pool if part in x and x not in used), "")
+            if hit:
+                picked.append(hit)
+                used.add(hit)
+        card["img"] = "" if len(picked) > 1 else (picked[0] if picked else "")
+        if len(picked) > 1:
+            card["imgs"] = picked
+    rest = [x for x in pool if x not in used]
+    for c in cards:
+        if c.get("_fixed"):
+            continue
+        c["img"] = rest.pop(0) if rest else ""
+    return fm, cards
+
+
+def parse_notes_ini(path: Path) -> dict:
+    """读 notes.txt 的 [主旨] / [图卡] / [结语] 三段。"""
+    out = {"notes": {}, "imgs": [], "closing": [], "story": [], "drop": []}
+    section = ""
+    if not path.exists():
+        return out
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1]
+            continue
+        if section == "主旨":
+            k, _, v = line.partition("=")
+            if k.strip() and v.strip():
+                out["notes"][k.strip()] = v.strip()
+        elif section == "图卡":
+            k, _, v = line.partition("=")
+            if not (k.strip() and v.strip()):
+                continue
+            title = ""
+            if "|" in k:
+                title, _, k = k.partition("|")
+                title = title.strip()
+            out["imgs"].append((title,
+                                [x.strip() for x in k.split("+") if x.strip()],
+                                v.strip()))
+        elif section == "叙事":
+            if line.startswith("=="):
+                head = line[2:].strip()
+                title, _, frags = head.partition("|")
+                out["story"].append({
+                    "title": title.strip(),
+                    "frags": [x.strip() for x in frags.split(",") if x.strip()],
+                    "lines": [],
+                })
+            elif out["story"]:
+                out["story"][-1]["lines"].append(line)
+        elif section == "删卡":
+            if line.isdigit():
+                out["drop"].append(int(line))
+        elif section == "结语":
+            out["closing"].append(line)
+    return out
+
+
 def build_prose_html(fm: dict, cards: list[dict], title: str, kicker: str, total: int,
                      cover_url: str = "") -> str:
     out = [
@@ -568,11 +726,147 @@ def build_prose_html(fm: dict, cards: list[dict], title: str, kicker: str, total
     return "\n".join(out)
 
 
+SPEECH_CSS = """
+.sp__fig { height: 500px; margin: 0 0 44px; border-radius: 10px; overflow: hidden; }
+.card--note .sp__fig { height: 330px; }
+.card--note .sp__row { margin-bottom: 34px; }
+.card--nofig .pbody { justify-content: center; }
+.sp__fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pbody > * { flex: none; }
+.sp__fig--pair { height: auto; display: flex; flex-direction: column; gap: 14px; overflow: visible; }
+.sp__fig--pair img { height: 280px; border-radius: 12px; object-position: top center; }
+.sp__fig.sp__fig--pair { height: auto; }
+.card--note .sp__fig--pair img { height: 250px; }
+.sp__row { margin: 0 0 40px; }
+.sp__row:last-child { margin-bottom: 0; }
+.sp__zh { font-size: 54px; line-height: 1.36; font-weight: 700; letter-spacing: .01em; color: var(--fg); }
+.sp__en { font-size: 22px; line-height: 1.5; font-style: italic; margin-top: 10px; color: var(--fg2); }
+.imcard__wrap { display: flex; flex-direction: column; gap: 14px; }
+.imcard__wrap img { width: 100%; object-fit: cover; display: block; border-radius: 12px; }
+.story__body { margin-top: 40px; }
+.story__ln { font-size: 34px; line-height: 1.68; color: var(--fg2); }
+.story__ln + .story__ln { margin-top: 26px; }
+.card--story .imcard__wrap img { border-radius: 10px; }
+.imcard__cap { margin-top: 36px; font-size: 30px; line-height: 1.6; color: var(--fg2);
+               padding-left: 24px; border-left: 4px solid var(--accent); }
+.close { justify-content: center; }
+.close__rule { width: 120px; height: 3px; background: var(--accent); margin: 0 0 52px; }
+.close__ln { font-size: 54px; line-height: 1.5; font-weight: 400; color: var(--fg); }
+.close__ln + .close__ln { margin-top: 40px; }
+.close__ln b { font-weight: 700; color: var(--accent); }
+.sp__note { margin-top: 46px; padding-left: 26px; border-left: 4px solid var(--accent);
+            font-size: 27px; line-height: 1.62; color: var(--fg2); }
+"""
+
+
+def build_speech_html(fm: dict, cards: list[dict], title: str, kicker: str,
+                      hero: str = "") -> str:
+    out = [
+        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>cards</title>',
+        f"<style>{CSS}{SPEECH_CSS}</style></head><body>",
+    ]
+    lead = trim_sentences(strip_md(fm.get("subtitle") or ""), 60)
+    hero_img = f'\n  <img class="cover__hero" src="/cards-src/{hero}" alt="">' if hero else ""
+    out.append(
+        f"""<section class="card cover{' cover--hero' if hero else ''}">
+  <div class="top"><span>Starmap &amp; Dust</span><span>{esc(kicker)}</span></div>{hero_img}
+  <div class="cover__mid">
+    <div class="cover__kicker">{esc(kicker)}</div>
+    <div class="cover__title">{title}</div>
+    <div class="cover__rule"></div>
+    <div class="cover__sub">{esc(lead)}</div>
+  </div>
+  <div class="cover__foot"></div>
+</section>"""
+    )
+    for c in cards:
+        if c["type"] == "image":
+            head = ""
+            if c.get("title"):
+                head = (f'<div class="sec__title">{esc(c["title"])}</div>'
+                        f'<div class="sec__rule"></div>')
+            h = 560 // max(1, len(c["imgs"]))
+            imgs = "".join(f'<img src="/cards-src/{f}" alt="" style="height:{h}px">'
+                           for f in c["imgs"])
+            out.append(
+                f"""<section class="card">
+  <div class="top"><span>{esc(kicker)}</span><span></span></div>
+  <div class="pbody">
+    {head}
+    <div class="imcard__wrap">{imgs}</div>
+    <div class="imcard__cap">{esc(c['caption'])}</div>
+  </div>
+</section>"""
+            )
+            continue
+        if c["type"] == "story":
+            h = 560 // max(1, len(c["imgs"]))
+            imgs = "".join(f'<img src="/cards-src/{f}" alt="" style="height:{h}px">'
+                           for f in c["imgs"])
+            body = "".join(f'<div class="story__ln">{esc(ln)}</div>' for ln in c["lines"])
+            out.append(
+                f"""<section class="card card--story">
+  <div class="top"><span>{esc(kicker)}</span><span></span></div>
+  <div class="pbody">
+    <div class="sec__title">{esc(c['title'])}</div>
+    <div class="sec__rule"></div>
+    <div class="imcard__wrap">{imgs}</div>
+    <div class="story__body">{body}</div>
+  </div>
+</section>"""
+            )
+            continue
+        if c["type"] == "closing":
+            body = "".join(f'<div class="close__ln">{bold_gold(ln)}</div>' for ln in c["lines"])
+            out.append(
+                f"""<section class="card close">
+  <div class="top"><span>{esc(kicker)}</span><span></span></div>
+  <div class="pbody">
+    <div class="close__rule"></div>
+    {body}
+  </div>
+</section>"""
+            )
+            continue
+        if c.get("imgs"):
+            inner = "".join(f'<img src="/cards-src/{f}" alt="">' for f in c["imgs"])
+            fig = f'<div class="sp__fig sp__fig--pair">{inner}</div>'
+        elif c.get("img"):
+            fig = f'<div class="sp__fig"><img src="/cards-src/{c["img"]}" alt=""></div>'
+        else:
+            fig = ""
+        rows = "".join(
+            f'<div class="sp__row"><div class="sp__zh">{esc(zh)}</div>'
+            f'{f"<div class=\"sp__en\">{esc(en)}</div>" if en else ""}</div>'
+            for zh, en in c["stanzas"]
+        )
+        note = f'<div class="sp__note">{esc(c["note"])}</div>' if c.get("note") else ""
+        out.append(
+            f"""<section class="card{' card--note' if c.get('note') else ''}{' card--nofig' if not fig else ''}">
+  <div class="top"><span>{esc(kicker)}</span><span></span></div>
+  <div class="pbody">
+    <div class="sec__title">{esc(c['title'])}</div>
+    <div class="sec__rule"></div>
+    {fig}
+    <div class="sp">{rows}</div>
+    {note}
+  </div>
+</section>"""
+        )
+    out.append("</body></html>")
+    return "\n".join(out)
+
+
 def main() -> None:
     global CSS
     ap = argparse.ArgumentParser()
     ap.add_argument("--post", default="games/lol-cn-lines")
-    ap.add_argument("--mode", choices=["quote", "prose"], default="quote")
+    ap.add_argument("--mode", choices=["quote", "prose", "speech"], default="quote")
+    ap.add_argument("--per-card", type=int, default=3, help="speech 模式：每张卡几句")
+    ap.add_argument("--notes-file", default="",
+                    help="speech 模式：手写主旨/图注/结语文件（默认 <bundle>/notes.txt）")
+    ap.add_argument("--img-map", default="",
+                    help="speech 模式：指定某张卡用哪张剧照，如 \"3:minas-far 4:denethor-fire\"")
     ap.add_argument("--kicker", default="")
     ap.add_argument("--cover-title", default="")
     ap.add_argument("--palette", default="A", help="配色 A–O（默认 A），--palette list 列出全部")
@@ -612,6 +906,86 @@ def main() -> None:
                 shutil.copy(found, src_dir / f"{c['slug']}.jpg")
         total = len(cards) + 1
         html = build_html(fm, cards, title, kicker, total)
+    elif args.mode == "speech":
+        notes_path = Path(args.notes_file) if args.notes_file else (bundle / "notes.txt")
+        ini = parse_notes_ini(notes_path)
+        imap = {}
+        for part in args.img_map.split():
+            no, _, frag = part.partition(":")
+            if no.isdigit() and frag:
+                imap[int(no)] = frag
+        fm, cards = parse_speech(md, per_card=args.per_card, img_map=imap,
+                                 notes=ini["notes"])
+        if not cards:
+            sys.exit("没解析到引用块（> 台词），散文类文章请用 --mode prose")
+        hero = ""
+        feat = next(iter(sorted(bundle.glob("featured.*"))), None) or next(iter(sorted(bundle.glob("cover.*"))), None)
+        if feat:
+            hero = "feat" + feat.suffix
+            shutil.copy(feat, src_dir / hero)
+        kicker = args.kicker or "指环王 · 台词"
+        raw_title = args.cover_title or fm.get("title", "")
+        title = raw_title if "<br>" in raw_title else esc(raw_title)
+        for no in sorted(ini["drop"], reverse=True):
+            if 1 <= no <= len(cards):
+                cards.pop(no - 1)
+        # 叙事卡（手写在 notes.txt [叙事] 段）
+        story_cards: list[dict] = []
+        for blk in ini["story"]:
+            picked = []
+            for frag in blk["frags"]:
+                hit = next((x for x in _img_srcs(md.read_text(encoding="utf-8")) if frag in x), "")
+                if hit:
+                    picked.append(hit)
+            story_cards.append({"type": "story", "title": blk["title"],
+                                "lines": blk["lines"], "imgs": picked})
+        cards = story_cards + cards
+        # 纯图卡 + 结语卡（全部来自 notes.txt）
+        all_imgs = _img_srcs(md.read_text(encoding="utf-8"))
+        for ctitle, frags, cap in ini["imgs"]:
+            picked = []
+            for frag in frags:
+                hit = next((x for x in all_imgs if frag in x), "")
+                if hit:
+                    picked.append(hit)
+            if picked:
+                cards.append({"type": "image", "imgs": picked,
+                              "caption": cap, "title": ctitle})
+        if ini["closing"]:
+            cards.append({"type": "closing", "lines": ini["closing"]})
+
+        for pos, c in enumerate(cards):
+            if c["type"] in ("image", "story"):
+                flats = []
+                for k, rel in enumerate(c["imgs"]):
+                    srcf = bundle / rel
+                    if srcf.exists():
+                        flat = "ic%02d_%d%s" % (pos, k, srcf.suffix)
+                        shutil.copy(srcf, src_dir / flat)
+                        flats.append(flat)
+                c["imgs"] = flats
+                continue
+            if c.get("imgs"):
+                flats = []
+                for k, rel in enumerate(c["imgs"]):
+                    srcf = bundle / rel
+                    if srcf.exists():
+                        flat = "sp%02d_%d%s" % (cards.index(c), k, srcf.suffix)
+                        shutil.copy(srcf, src_dir / flat)
+                        flats.append(flat)
+                c["imgs"] = flats
+                continue
+            src_rel = c.get("img") or ""
+            if not src_rel:
+                continue
+            srcf = bundle / src_rel
+            if not srcf.exists():
+                c["img"] = ""
+                continue
+            flat = "sc%02d%s" % (cards.index(c), srcf.suffix)
+            shutil.copy(srcf, src_dir / flat)
+            c["img"] = flat
+        html = build_speech_html(fm, cards, title, kicker, hero)
     else:
         fm, cards = parse_prose(md)
         if not cards:
