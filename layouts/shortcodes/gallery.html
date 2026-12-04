@@ -1,0 +1,51 @@
+{{- /*
+  复制到公众号 / 知乎要排版一致（CLAUDE.md「公众号转载」两条硬约束）：
+  1. 不能用 flex/grid —— 微信会吃掉 display:flex，格子塌成堆叠
+  2. 图片必须绝对 URL + 全内联样式 —— 微信只保留 style 属性，外链 CSS 和相对路径都会丢
+
+  所以这里不用主题的 .gallery，自己出 <table> + 内联样式。
+  分组规则：<img class="grid-w50"> 两张一行，grid-w33 三张一行，其余一张一行。
+*/ -}}
+{{- $rows := slice -}}
+{{- $cur := slice -}}
+{{- $curN := 0 -}}
+{{- range findRE `<img[^>]*>` .Inner -}}
+  {{- $tag := . -}}
+  {{- $n := 1 -}}
+  {{- if findRE `grid-w33` $tag -}}{{- $n = 3 -}}{{- else if findRE `grid-w50` $tag -}}{{- $n = 2 -}}{{- end -}}
+  {{- if and (gt (len $cur) 0) (ne $n $curN) -}}
+    {{- $rows = $rows | append (dict "n" $curN "imgs" $cur) -}}
+    {{- $cur = slice -}}
+  {{- end -}}
+  {{- $curN = $n -}}
+  {{- $cur = $cur | append $tag -}}
+  {{- if eq (len $cur) $n -}}
+    {{- $rows = $rows | append (dict "n" $n "imgs" $cur) -}}
+    {{- $cur = slice -}}
+  {{- end -}}
+{{- end -}}
+{{- if gt (len $cur) 0 -}}
+  {{- $rows = $rows | append (dict "n" (len $cur) "imgs" $cur) -}}
+{{- end -}}
+
+{{- range $rows -}}
+  {{- $per := .n -}}
+  {{- $w := div 100 $per -}}
+<table style="width:100%;border:0;border-collapse:separate;border-spacing:6px 0;margin:1.4em 0;table-layout:fixed"><tr>
+  {{- range .imgs -}}
+    {{- $tag := . -}}
+    {{- $src := "" -}}
+    {{- $alt := "" -}}
+    {{- with findRESubmatch `src=['"]([^'"]+)['"]` $tag -}}{{- $src = index (index . 0) 1 -}}{{- end -}}
+    {{- with findRESubmatch `alt=['"]([^'"]*)['"]` $tag -}}{{- $alt = index (index . 0) 1 -}}{{- end -}}
+    {{- $abs := $src -}}
+    {{- if not (or (hasPrefix $src "http://") (hasPrefix $src "https://")) -}}
+      {{- $abs = printf "%s%s" $.Page.RelPermalink (strings.TrimPrefix "/" $src) | absURL -}}
+    {{- end -}}
+  <td style="width:{{ $w }}%;padding:0;border:0;background:transparent;vertical-align:top">
+    <img src="{{ $abs }}" alt="{{ $alt }}" style="width:100%;height:auto;display:block;border-radius:6px">
+    {{- with $alt -}}<div style="font-size:13px;line-height:1.5;color:#8a8074;text-align:center;margin-top:6px">{{ . }}</div>{{- end -}}
+  </td>
+  {{- end -}}
+</tr></table>
+{{- end -}}

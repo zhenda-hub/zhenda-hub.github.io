@@ -110,6 +110,20 @@ tags = ['SMB', '文件共享']
 
 另外：正文图片不用先上传——绝对 URL 的图粘进公众号编辑器时微信会自动抓取转存（图源需可公开访问、无防盗链、单张别太大）。
 
+### 图片画廊：只能 output table + 内联样式 + 绝对 URL（2026-12 踩坑）
+
+`{{< gallery >}}` **不能**用主题的 `.gallery`（flex）+ `class="grid-w50"`。复制到知乎/公众号后：flex 被吃掉→图片竖着堆叠、格子全碎；相对路径 `imgs/x.webp` 也解析不了→图根本不显示。
+
+已用本地覆盖 `layouts/shortcodes/gallery.html` 改正，规则：
+
+- 输出 `<table style="width:100%;table-layout:fixed">`，`<td style="width:50%|33%">` 控列数，**不用 flex/grid**
+- 图片 `style="width:100%;height:auto;display:block"`，**全内联**（微信只保留 style 属性，外链 CSS 全丢）
+- `src` 必须是**绝对 URL**：`{{ $.Page.RelPermalink }}{{ $src }} | absURL`
+- 分组靠原写法：`class="grid-w50"` ← 两张一行，`grid-w33` ← 三张一行，不写则一张一行
+- 带 `alt` 的图会自动出居中说明文字（字号/颜色内联，微信里也在）
+
+新写任何需要并排的正文元素，按这个模式，不要用 flex。
+
 ### 代码与表格：微信没有横向滚动
 
 > 注意：正文已禁用 markdown 表格（小红书不支持），以下 `.article-content table` 的规则只服务于短代码内部的 table 布局。

@@ -7,7 +7,7 @@ draft = false
 toc = false
 tags = ['浏览器小游戏', '3D跑酷', '长征', '独立游戏']
 series = ['games']
-featureimage = "featured.webp"
+featureimage = "featured.jpg"
 +++
 
 **两万五千里，一条命，五分钟。** 撞一次，这一趟就结束——没有血条，没有重来。
@@ -15,8 +15,8 @@ featureimage = "featured.webp"
 我做了一款长征 3D 跑酷——三车道，从于都出发，一路跑到吴起镇。十二座门楼立在路线上，日期从 1934.10.10 到 1935.10.19，一天不差。
 
 {{< gallery >}}
-<img class="grid-w50" src="imgs/10-start.webp" alt="出发页：1934.10 —— 1936.10">
-<img class="grid-w50" src="imgs/11-over.webp" alt="结算页：湘江未渡 · 401 里 · 第 6 天">
+<img class="grid-w50" src="imgs/10-start.jpg" alt="出发页：1934.10 —— 1936.10">
+<img class="grid-w50" src="imgs/11-over.jpg" alt="结算页：湘江未渡 · 401 里 · 第 6 天">
 {{< /gallery >}}
 
 《长征 3D 跑酷》：<https://zhenda-hub.github.io/my-2048-cc/>
@@ -61,15 +61,15 @@ featureimage = "featured.webp"
 门楼就立在地貌交界上——跨过去那一步，天色、雾、远山、雨雪全换。
 
 {{< gallery >}}
-<img class="grid-w33" src="imgs/01-xianggan.webp" alt="湘赣边（灰绿，雨）">
-<img class="grid-w33" src="imgs/02-xiangjiang.webp" alt="湘江（暗灰绿，雨）">
-<img class="grid-w33" src="imgs/03-chishui.webp" alt="黔北赤水（赭黄）">
-<img class="grid-w33" src="imgs/04-jinsha.webp" alt="金沙江（青灰）">
-<img class="grid-w33" src="imgs/05-dadu.webp" alt="大渡河（冷岩灰）">
-<img class="grid-w33" src="imgs/06-jiajin.webp" alt="夹金山（雪白，雪）">
-<img class="grid-w33" src="imgs/07-grass.webp" alt="松潘草地（黄绿）">
-<img class="grid-w33" src="imgs/08-lazikou.webp" alt="腊子口（暗褐）">
-<img class="grid-w33" src="imgs/09-shanbei.webp" alt="陕北黄土（金黄）">
+<img class="grid-w33" src="imgs/01-xianggan.jpg" alt="湘赣边（灰绿，雨）">
+<img class="grid-w33" src="imgs/02-xiangjiang.jpg" alt="湘江（暗灰绿，雨）">
+<img class="grid-w33" src="imgs/03-chishui.jpg" alt="黔北赤水（赭黄）">
+<img class="grid-w33" src="imgs/04-jinsha.jpg" alt="金沙江（青灰）">
+<img class="grid-w33" src="imgs/05-dadu.jpg" alt="大渡河（冷岩灰）">
+<img class="grid-w33" src="imgs/06-jiajin.jpg" alt="夹金山（雪白，雪）">
+<img class="grid-w33" src="imgs/07-grass.jpg" alt="松潘草地（黄绿）">
+<img class="grid-w33" src="imgs/08-lazikou.jpg" alt="腊子口（暗褐）">
+<img class="grid-w33" src="imgs/09-shanbei.jpg" alt="陕北黄土（金黄）">
 {{< /gallery >}}
 
 山高也是有话说的：松潘草地压到 0.70，一望无际；腊子口抬到 1.35，两边崖壁往中间挤。
