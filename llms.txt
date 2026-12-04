@@ -14,7 +14,7 @@
 ## 文章 · Posts
 - [分布式不必是微服务：单机撑到哪，加机器后多出哪些问题](https://zhenda-hub.github.io/posts/tech/distributed-without-microservices/)
 - [幂等键：让重试不多扣一次钱](https://zhenda-hub.github.io/posts/tech/idempotency/)
-- [《长征 3D》—— 用五分钟走完二万五千里](https://zhenda-hub.github.io/posts/games/changzheng-3d/)
+- [《长征 3D 跑酷》—— 用五分钟走完二万五千里](https://zhenda-hub.github.io/posts/games/changzheng-3d/)
 - [文件消失？原来是 Defender 干的](https://zhenda-hub.github.io/posts/system/defender-quarantine-restore/)
 - [英雄联盟经典台词：11 句被记住十年的话](https://zhenda-hub.github.io/posts/games/lol-cn-lines/)
 - [4K 片源看着糊：问题在码率和位深，不在分辨率](https://zhenda-hub.github.io/posts/videos/source-spec/)
