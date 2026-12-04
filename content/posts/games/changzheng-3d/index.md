@@ -12,14 +12,14 @@ featureimage = "featured.webp"
 
 **两万五千里，一条命，五分钟。** 撞一次，这一趟就结束——没有血条，没有重来。
 
-长征 3D 跑酷，三车道，从于都出发，一路跑到吴起镇。十二座门楼立在路线上，日期从 1934.10.10 到 1935.10.19，一天不差。
+我做了一款长征 3D 跑酷——三车道，从于都出发，一路跑到吴起镇。十二座门楼立在路线上，日期从 1934.10.10 到 1935.10.19，一天不差。
 
 {{< gallery >}}
 <img class="grid-w50" src="imgs/10-start.webp" alt="出发页：1934.10 —— 1936.10">
 <img class="grid-w50" src="imgs/11-over.webp" alt="结算页：湘江未渡 · 401 里 · 第 6 天">
 {{< /gallery >}}
 
-{{< button href="https://zhenda-hub.github.io/my-2048-cc/" target="_blank" >}}▲ 立刻开跑 · 于都 → 吴起镇{{< /button >}}
+《长征 3D 跑酷》：<https://zhenda-hub.github.io/my-2048-cc/>
 
 左右换道，上划起跳，下划滑铲。尖桩只能换道躲，跳没用；横枝只能伏身，换道也没用；只有石头、木箱、陷坑才需要跳。
 

@@ -214,6 +214,12 @@ body { background:#dcdcdc; font-family:"Noto Serif SC","Source Han Serif SC","So
   font-family:"Noto Serif SC Variable","Noto Serif SC","Songti SC","SimSun",serif;
   font-variant-numeric:lining-nums; font-feature-settings:"lnum" 1;
 }
+/* Noto Serif SC 把汉字画到基线以下 0.12em，数字却在基线上：
+   同号时数字底边比汉字高 0.071em、顶边又低 0.09em，看上去就是“陷进去”。
+   正文只需底边对齐；大标题还要把高度补上（数字天然只有汉字的 83%）。 */
+/* 数字/字母不位移、不缩放：坐在自己的基线上（底边天然比汉字高 ~8px@112px）。
+   之前为「底边对齐」往下压 8px，反而看着像掉出去了 —— 不要再压。 */
+.lat { }
 """
 
 
@@ -226,6 +232,25 @@ def esc(s: str) -> str:
 def bold_gold(s: str) -> str:
     """把 markdown 的 **xxx** 变成金色强调。"""
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(s))
+
+
+LAT_RE = re.compile(r"([A-Za-z0-9][A-Za-z0-9 .:/@_-]*[A-Za-z0-9]|[A-Za-z0-9])")
+
+
+def _wrap_lat(seg: str) -> str:
+    """包 ASCII 字母数字；实体（&amp; / &#39;）不动。"""
+    pat = r"&[A-Za-z#0-9]+;|" + LAT_RE.pattern
+    return re.sub(pat, lambda m: m.group(0) if m.group(0).startswith("&")
+                  else f'<span class="lat">{m.group(0)}</span>', seg)
+
+
+def lat_fix(html: str) -> str:
+    """把正文里的 ASCII 字母数字串包进 .lat，抬回视觉基线。style/标签不动。"""
+    out = []
+    for m in re.finditer(r"(<style>.*?</style>)|(<[^>]+>)|([^<]+)", html, re.S):
+        seg = m.group(3)
+        out.append(m.group(0) if seg is None else _wrap_lat(seg))
+    return "".join(out)
 
 
 def build_html(fm: dict, cards: list[dict], title: str, kicker: str, total: int) -> str:
@@ -473,7 +498,8 @@ def parse_prose(md_path: Path) -> tuple[dict, list[dict]]:
     return fm, cards
 
 
-def build_prose_html(fm: dict, cards: list[dict], title: str, kicker: str, total: int) -> str:
+def build_prose_html(fm: dict, cards: list[dict], title: str, kicker: str, total: int,
+                     cover_url: str = "") -> str:
     out = [
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>cards</title>',
         f"<style>{CSS}</style></head><body>",
@@ -490,7 +516,7 @@ def build_prose_html(fm: dict, cards: list[dict], title: str, kicker: str, total
     <div class="cover__rule"></div>
     <div class="cover__sub">{esc(lead)}</div>
   </div>
-  <div class="cover__foot"><span>{esc(fm.get('date','')[:10])}</span></div>
+  <div class="cover__foot">{f"<span>{esc(cover_url)}</span>" if cover_url else ''}</div>
 </section>"""
     )
     idx = 1
@@ -550,6 +576,7 @@ def main() -> None:
     ap.add_argument("--kicker", default="")
     ap.add_argument("--cover-title", default="")
     ap.add_argument("--palette", default="A", help="配色 A–O（默认 A），--palette list 列出全部")
+    ap.add_argument("--cover-url", default="", help="封面左下角附带的网址（如游戏链接）")
     ap.add_argument("--images-first", action="store_true",
                     help="散文模式：把截图卡提到正文卡前面（紧跟封面）")
     ap.add_argument("--images-title", default="",
@@ -611,7 +638,8 @@ def main() -> None:
                     if src.exists():
                         shutil.copy(src, src_dir / flat)
         total = len(cards) + 1
-        html = build_prose_html(fm, cards, title, kicker, total)
+        html = build_prose_html(fm, cards, title, kicker, total, args.cover_url)
+    html = lat_fix(html)
     (REPO / "public").mkdir(exist_ok=True)
     (REPO / "public" / "cards.html").write_text(html, encoding="utf-8")
 
