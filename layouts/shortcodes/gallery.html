@@ -30,8 +30,11 @@
 
 {{- range $rows -}}
   {{- $per := .n -}}
-  {{- $w := div 100 $per -}}
-<table style="width:100%;border:0;border-collapse:separate;border-spacing:6px 0;margin:1.4em 0;table-layout:fixed"><tr>
+  {{- /* 固定像素：微信/知乎会丢掉 table-layout 和百分比，只有 px 宽能保住列宽一致 */ -}}
+  {{- $tw := 660 -}}
+  {{- $gap := 6 -}}
+  {{- $col := div (sub $tw (mul $gap (sub $per 1))) $per -}}
+<table width="{{ $tw }}" style="width:{{ $tw }}px;max-width:100%;border:0;border-collapse:collapse;margin:1.4em auto"><tr>
   {{- range .imgs -}}
     {{- $tag := . -}}
     {{- $src := "" -}}
@@ -42,8 +45,8 @@
     {{- if not (or (hasPrefix $src "http://") (hasPrefix $src "https://")) -}}
       {{- $abs = printf "%s%s" $.Page.RelPermalink (strings.TrimPrefix "/" $src) | absURL -}}
     {{- end -}}
-  <td style="width:{{ $w }}%;padding:0;border:0;background:transparent;vertical-align:top">
-    <img src="{{ $abs }}" alt="{{ $alt }}" style="width:100%;height:auto;display:block;border-radius:6px">
+  <td width="{{ $col }}" style="width:{{ $col }}px;padding:0 {{ div $gap 2 }}px;border:0;background:transparent;vertical-align:top">
+    <img width="{{ $col }}" src="{{ $abs }}" alt="{{ $alt }}" style="width:{{ $col }}px;max-width:100%;height:auto;display:block;border-radius:6px">
     {{- with $alt -}}<div style="font-size:13px;line-height:1.5;color:#8a8074;text-align:center;margin-top:6px">{{ . }}</div>{{- end -}}
   </td>
   {{- end -}}
