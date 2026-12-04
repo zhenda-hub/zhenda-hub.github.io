@@ -1303,3 +1303,7 @@ html.dark .series-stats__name { color: rgb(var(--color-neutral-300)); }
 .tip-btn:hover{background-color:rgba(176,125,24,.20);color:#8a6112;border-color:rgba(176,125,24,.65);}
 html.dark .tip-btn{color:#c9a961;background-color:rgba(201,169,97,.12);border-color:rgba(201,169,97,.42);}
 html.dark .tip-btn:hover{background-color:rgba(201,169,97,.22);color:#e3cfa0;}
+
+/* ---------- 正文 CTA 按钮（theme shortcode button.html）---------- */
+.article-content a[role="button"]{display:inline-block;margin:1.5rem 0 .8rem;font-weight:700;
+  font-size:1.02em;letter-spacing:.02em;}

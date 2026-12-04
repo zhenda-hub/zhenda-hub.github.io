@@ -34,6 +34,51 @@ REPO = Path(__file__).resolve().parent.parent
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 CARD_W, CARD_H = 1080, 1440
 
+# ---------------- 配色（15 套，对应 cards/_palettes 里的候选 A–O）----------------
+# 从候选板 PNG 上采样 + 手调；改这里就能改配色。缺的键由 bg/fg 自动混出来。
+PALETTES = {
+    "A": dict(bg="#faf9f7", fg="#3f3830", fg2="#5b5248", muted="#8f8474", faint="#c0b49f", rule="#e3dbcc", acc="#b07d18"),
+    "B": dict(bg="#f6ecd9", fg="#2a2118", acc="#a8763a"),
+    "C": dict(bg="#ecebe6", fg="#1d1d1b", acc="#a97c2f"),
+    "D": dict(bg="#141414", fg="#f4f1e8", acc="#149ec6"),
+    "E": dict(bg="#16211c", fg="#eef2ec", acc="#16a3cb"),
+    "F": dict(bg="#f7f2e6", fg="#241f1a", acc="#b3482e"),
+    "G": dict(bg="#1b2a3a", fg="#eef1f6", acc="#d8b26a"),
+    "H": dict(bg="#b4472f", fg="#f9efe6", acc="#f2dcc0"),
+    "I": dict(bg="#e8c86a", fg="#1a1a18", acc="#b4472f"),
+    "J": dict(bg="#2f3a42", fg="#e9f1f4", acc="#2facd8"),
+    "K": dict(bg="#e7e3d7", fg="#20241c", acc="#b08a4a"),
+    "L": dict(bg="#f1e6d9", fg="#2a2018", acc="#a9714b"),
+    "M": dict(bg="#101a26", fg="#eaf0f6", acc="#e07a4f"),
+    "N": dict(bg="#efe7ee", fg="#2b1f2e", acc="#c98a5e"),
+    "O": dict(bg="#0f4d47", fg="#e8f4f0", acc="#e2c98a"),
+}
+
+
+def _mix(a: str, b: str, t: float) -> str:
+    ca = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    cb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(ca, cb))
+
+
+def palette_vars(p: dict) -> dict:
+    """次级色系一律从 bg/fg 混，保证明暗两套都不会次生色跑偏。"""
+    bg, fg = p["bg"], p["fg"]
+    return {
+        "bg": bg, "fg": fg, "accent": p["acc"],
+        "fg2": p.get("fg2") or _mix(bg, fg, 0.62),
+        "muted": p.get("muted") or _mix(bg, fg, 0.45),
+        "faint": p.get("faint") or _mix(bg, fg, 0.25),
+        "rule": p.get("rule") or _mix(bg, fg, 0.14),
+    }
+
+
+def css_for(p: dict) -> str:
+    s = CSS
+    for k, v in palette_vars(p).items():
+        s = s.replace(f"__{k.upper()}__", v)
+    return s
+
 # ---------------- 解析 ----------------
 
 QUOTE_RE = re.compile(
@@ -97,56 +142,78 @@ def parse_post(md_path: Path) -> tuple[dict, list[dict]]:
 # ---------------- HTML ----------------
 
 CSS = """
+:root{--bg:__BG__;--fg:__FG__;--fg2:__FG2__;--muted:__MUTED__;--faint:__FAINT__;--rule:__RULE__;--accent:__ACCENT__;}
 * { margin:0; padding:0; box-sizing:border-box; }
 body { background:#dcdcdc; font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif; }
-.card { width:1080px; height:1440px; background:#faf9f7; position:relative; overflow:hidden;
-        color:#3f3830; display:flex; flex-direction:column; padding:96px 90px 84px; }
+.card { width:1080px; height:1440px; background:var(--bg); position:relative; overflow:hidden;
+        color:var(--fg); display:flex; flex-direction:column; padding:96px 90px 84px; }
 .card + .card { margin-top:40px; }
 .top { display:flex; justify-content:space-between; align-items:baseline;
        font-family:Georgia,"Times New Roman",serif; font-size:31px; letter-spacing:.14em;
-       color:#8f8474; margin-bottom:58px; }
+       color:var(--muted); margin-bottom:58px; }
 .cover { justify-content:space-between; }
 .cover__mid { margin-top:150px; }
-.cover__kicker { font-size:32px; letter-spacing:.18em; color:#b07d18; margin-bottom:54px; }
+.cover__kicker { font-size:32px; letter-spacing:.18em; color:var(--accent); margin-bottom:54px; }
 .cover__title { font-size:96px; line-height:1.3; font-weight:700; }
-.cover__title em { font-style:normal; color:#b07d18; }
-.cover__rule { width:132px; height:3px; background:#b07d18; margin:58px 0 42px; }
-.cover__sub { font-size:37px; line-height:1.8; color:#5b5248; }
-.cover__foot { font-size:28px; letter-spacing:.12em; color:#8f8474;
+.cover__title em { font-style:normal; color:var(--accent); }
+.cover__rule { width:132px; height:3px; background:var(--accent); margin:58px 0 42px; }
+.cover__sub { font-size:37px; line-height:1.8; color:var(--fg2); }
+.cover__foot { font-size:28px; letter-spacing:.12em; color:var(--muted);
                font-family:Georgia,serif; display:flex; justify-content:space-between; }
 .head { display:flex; align-items:center; gap:40px; }
 .head img { width:232px; height:232px; border-radius:128px; object-fit:cover;
             object-position:top center; filter:saturate(.92); }
 .head__meta { display:flex; flex-direction:column; gap:16px; }
-.head__no { font-family:Georgia,serif; font-size:88px; line-height:1; color:#d8cbb2; }
+.head__no { font-family:Georgia,serif; font-size:88px; line-height:1; color:var(--faint); }
 .head__name { font-size:46px; font-weight:700; letter-spacing:.04em; }
-.head__title { font-size:32px; color:#7a7064; letter-spacing:.08em; }
+.head__title { font-size:32px; color:var(--muted); letter-spacing:.08em; }
 .quote { flex:1; display:flex; flex-direction:column; justify-content:center; }
 .quote__zh { font-size:68px; line-height:1.62; font-weight:600; white-space:pre-line; }
-.quote__en { margin-top:48px; font-size:43px; line-height:1.62; color:#7a7064;
+.quote__en { margin-top:48px; font-size:43px; line-height:1.62; color:var(--muted);
              font-style:italic; white-space:pre-line; }
 .note { margin-top:auto; margin-bottom:96px; }
-.note__rule { width:100%; height:1px; background:#e3dbcc; margin-bottom:38px; }
-.note__text { font-size:38px; line-height:1.72; color:#5b5248; }
-.note__text b { color:#b07d18; font-weight:600; }
-.corner { position:absolute; right:90px; bottom:84px; font-family:Georgia,serif;
-          font-size:24px; letter-spacing:.16em; color:#c0b49f; }
+.note__rule { width:100%; height:1px; background:var(--rule); margin-bottom:38px; }
+.note__text { font-size:38px; line-height:1.72; color:var(--fg2); }
+.note__text b { color:var(--accent); font-weight:600; }
 
 /* ---------- 散文模式：小标题 / 要点 / 图卡 ---------- */
 .pbody { flex:1; display:flex; flex-direction:column; justify-content:center; }
 .sec__title { font-size:62px; line-height:1.42; font-weight:700; letter-spacing:.01em; }
-.sec__rule { width:110px; height:3px; background:#b07d18; margin:38px 0 46px; }
-.sec__body { font-size:44px; line-height:1.78; color:#5b5248; }
-.sec__body b { color:#b07d18; font-weight:600; }
+.sec__rule { width:110px; height:3px; background:var(--accent); margin:38px 0 46px; }
+.sec__body { font-size:44px; line-height:1.78; color:var(--fg2); }
+.sec__body b { color:var(--accent); font-weight:600; }
 .items { display:flex; flex-direction:column; gap:34px; }
 .items .it { display:flex; gap:26px; align-items:baseline; }
-.items .it__no { font-family:Georgia,serif; font-size:38px; color:#b07d18; min-width:46px; }
-.items .it__tx { font-size:39px; line-height:1.66; color:#5b5248; }
-.items .it__tx b { color:#2f2a24; font-weight:700; }
+.items .it__no { font-family:Georgia,serif; font-size:38px; color:var(--accent); min-width:46px; }
+.items .it__tx { font-size:39px; line-height:1.66; color:var(--fg2); }
+.items .it__tx b { color:var(--fg); font-weight:700; }
 .fig { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:44px; }
 .fig img { width:900px; max-height:760px; object-fit:contain; border-radius:14px;
            box-shadow:0 26px 70px -40px rgba(63,56,48,.55); }
-.fig__cap { font-size:36px; line-height:1.66; color:#6b6257; text-align:center; max-width:880px; }
+.fig__cap { font-size:36px; line-height:1.66; color:var(--fg2); text-align:center; max-width:880px; }
+
+/* ---------- 封面主图 / 三图并排 ---------- */
+.cover--hero .cover__hero { width:100%; height:520px; object-fit:cover; object-position:center 30%;
+                            border-radius:16px; margin-bottom:56px; display:block; }
+.cover--hero .cover__mid { margin-top:0; flex:1; display:flex; flex-direction:column; justify-content:center; }
+.cover--hero .cover__title { font-size:84px; }
+.cover--hero .cover__title .kw { display:block; font-size:112px; line-height:1.18; letter-spacing:-.01em; }
+.cover--hero .cover__sub { font-size:33px; }
+.figgrid { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
+.figgrid img { width:100%; height:820px; object-fit:cover; object-position:center 42%; border-radius:12px; display:block; }
+.figgrid--one { grid-template-columns:1fr; }
+.figgrid--one img { height:700px; }
+.figgrid--three { grid-template-columns:repeat(3,1fr); }
+.figgrid--three img { height:620px; }
+.figgrid__cap { margin-top:34px; font-size:30px; line-height:1.6; color:var(--muted); letter-spacing:.04em; }
+
+/* 数字一律等高：Georgia 是老式数字，3/5/7/9 会掉到基线以下。
+   任何带数字的元素都要用下面的字体栈 + lnum，不要再写 Georgia 在前。 */
+.head__no, .items .it__no, .cover__foot, .figgrid__cap,
+.cover__title, .kw, .sec__body, .items .it__tx, .top span + span {
+  font-family:"Noto Serif SC Variable","Noto Serif SC","Songti SC","SimSun",serif;
+  font-variant-numeric:lining-nums; font-feature-settings:"lnum" 1;
+}
 """
 
 
@@ -176,7 +243,7 @@ def build_html(fm: dict, cards: list[dict], title: str, kicker: str, total: int)
     <div class="cover__rule"></div>
     <div class="cover__sub">{esc(fm.get('description', ''))}</div>
   </div>
-  <div class="cover__foot"><span>中英对照</span><span>01 / {total:02d}</span></div>
+  <div class="cover__foot"><span>中英对照</span></div>
 </section>"""
     )
     for i, c in enumerate(cards, start=1):
@@ -199,7 +266,6 @@ def build_html(fm: dict, cards: list[dict], title: str, kicker: str, total: int)
     <div class="note__rule"></div>
     <div class="note__text">{bold_gold(c['note'])}</div>
   </div>
-  <div class="corner">{i + 1:02d} / {total:02d}</div>
 </section>"""
         )
     out.append("</body></html>")
@@ -287,6 +353,9 @@ def shot(out_dir: Path, cdp_port: int, http_port: int) -> list[Path]:
 FIG_RE = re.compile(r'\{\{<\s*figure\s+src="([^"]+)"\s+caption="([^"]*)"\s*>\}\}')
 H2_RE = re.compile(r"^##\s+(.+)$")
 BULLET_RE = re.compile(r"^(?:\d+\.|[-*])\s+(.+)$")
+IMG_RE = re.compile(r"<img\b[^>]*>", re.I)
+SRC_ATTR_RE = re.compile(r'\bsrc="([^"]+)"', re.I)
+ALT_ATTR_RE = re.compile(r'\balt="([^"]*)"', re.I)
 
 
 def strip_md(s: str) -> str:
@@ -324,31 +393,41 @@ def parse_prose(md_path: Path) -> tuple[dict, list[dict]]:
     text = re.sub(r"\{\{<\s*/?\s*(?!figure)[a-z-]+.*?\}\}", "", text)
 
     cards: list[dict] = []
-    section = {"title": "", "bullets": [], "paras": []}
+    section = {"title": "", "bullets": [], "paras": [], "imgs": []}
 
     def flush():
         nonlocal section
-        if not section["title"]:
-            section = {"title": "", "bullets": [], "paras": []}
-            return
-        if section["bullets"]:
+        title = section["title"]
+        if title and section["bullets"]:
             items = [strip_md(b) for b in section["bullets"]]
             for start in range(0, len(items), 4):   # 每张卡最多 4 条
                 chunk = items[start:start + 4]
                 cards.append({
                     "type": "list",
-                    "title": section["title"] if start == 0 else section["title"] + "（续）",
+                    "title": title if start == 0 else title + "（续）",
                     "items": chunk,
                     "offset": start,
                 })
-        elif section["paras"]:
+        elif title and section["paras"]:
             body = " ".join(section["paras"])
             cards.append({
                 "type": "text",
-                "title": section["title"],
+                "title": title,
                 "body": trim_sentences(strip_md(body), 170),
             })
-        section = {"title": "", "bullets": [], "paras": []}
+        # 图卡：gallery 里的裸 <img>，每 2 张一行（手机端看得清）
+        if section["imgs"]:
+            groups = [section["imgs"][i:i + 2] for i in range(0, len(section["imgs"]), 2)]
+            # 尾巴只剩一张 → 并入上一张卡，不出单图孤卡
+            if len(groups) > 1 and len(groups[-1]) == 1:
+                groups[-2].extend(groups.pop())
+            for k, g in enumerate(groups):
+                cards.append({
+                    "type": "gal",
+                    "title": (title or "一路的景") if k == 0 else (title or "一路的景") + "（续）",
+                    "imgs": g,
+                })
+        section = {"title": "", "bullets": [], "paras": [], "imgs": []}
 
     for raw in text.splitlines():
         line = raw.rstrip()
@@ -362,6 +441,17 @@ def parse_prose(md_path: Path) -> tuple[dict, list[dict]]:
         fig = FIG_RE.search(line)
         if fig:
             cards.append({"type": "image", "src": fig.group(1), "cap": strip_md(fig.group(2))})
+            continue
+        img = IMG_RE.search(line)
+        if img:
+            tag = img.group(0)
+            src = SRC_ATTR_RE.search(tag)
+            alt = ALT_ATTR_RE.search(tag)
+            if src:
+                section["imgs"].append({
+                    "src": src.group(1),
+                    "alt": strip_md(alt.group(1)) if alt else "",
+                })
             continue
         b = BULLET_RE.match(line.strip())
         if b and section["title"]:
@@ -377,6 +467,9 @@ def parse_prose(md_path: Path) -> tuple[dict, list[dict]]:
     for i, c in enumerate(cards):
         if c["type"] == "image":
             c["flat"] = f"fig{i:02d}" + Path(c["src"]).suffix
+        elif c["type"] == "gal":
+            c["flat"] = [f"fig{i:02d}_{k}" + Path(it["src"]).suffix
+                          for k, it in enumerate(c["imgs"])]
     return fm, cards
 
 
@@ -386,16 +479,18 @@ def build_prose_html(fm: dict, cards: list[dict], title: str, kicker: str, total
         f"<style>{CSS}</style></head><body>",
     ]
     lead = trim_sentences(strip_md(fm.get("subtitle") or ""), 60)
+    hero = next((c["flat"][0] for c in cards if c["type"] == "gal" and c["flat"]), "")
+    hero_img = f'\n  <img class="cover__hero" src="/cards-src/{hero}" alt="">' if hero else ""
     out.append(
-        f"""<section class="card cover">
-  <div class="top"><span>Starmap &amp; Dust</span><span>{esc(kicker)}</span></div>
+        f"""<section class="card cover{' cover--hero' if hero else ''}">
+  <div class="top"><span>Starmap &amp; Dust</span><span>{esc(kicker)}</span></div>{hero_img}
   <div class="cover__mid">
     <div class="cover__kicker">{esc(kicker)}</div>
     <div class="cover__title">{title}</div>
     <div class="cover__rule"></div>
     <div class="cover__sub">{esc(lead)}</div>
   </div>
-  <div class="cover__foot"><span>{esc(fm.get('date','')[:10])}</span><span>01 / {total:02d}</span></div>
+  <div class="cover__foot"><span>{esc(fm.get('date','')[:10])}</span></div>
 </section>"""
     )
     idx = 1
@@ -406,6 +501,18 @@ def build_prose_html(fm: dict, cards: list[dict], title: str, kicker: str, total
             body = f"""<div class="fig">
     <img src="/cards-src/{c['flat']}" alt="">
     <div class="fig__cap">{esc(c['cap'])}</div>
+  </div>"""
+        elif c["type"] == "gal":
+            imgs = "".join(
+                f'<img src="/cards-src/{flat}" alt="{esc(it["alt"])}">'
+                for flat, it in zip(c["flat"], c["imgs"])
+            )
+            cap = " · ".join(it["alt"] for it in c["imgs"] if it["alt"])
+            body = f"""<div class="pbody">
+    <div class="sec__title">{esc(c['title'])}</div>
+    <div class="sec__rule"></div>
+    <div class="figgrid{' figgrid--one' if len(c['imgs']) == 1 else ' figgrid--three' if len(c['imgs']) == 3 else ''}">{imgs}</div>
+    <div class="figgrid__cap">{esc(cap)}</div>
   </div>"""
         elif c["type"] == "list":
             off = c.get("offset", 0)
@@ -429,7 +536,6 @@ def build_prose_html(fm: dict, cards: list[dict], title: str, kicker: str, total
             f"""<section class="card">
   {top}
   {body}
-  <div class="corner">{idx:02d} / {total:02d}</div>
 </section>"""
         )
     out.append("</body></html>")
@@ -437,12 +543,27 @@ def build_prose_html(fm: dict, cards: list[dict], title: str, kicker: str, total
 
 
 def main() -> None:
+    global CSS
     ap = argparse.ArgumentParser()
     ap.add_argument("--post", default="games/lol-cn-lines")
     ap.add_argument("--mode", choices=["quote", "prose"], default="quote")
     ap.add_argument("--kicker", default="")
     ap.add_argument("--cover-title", default="")
+    ap.add_argument("--palette", default="A", help="配色 A–O（默认 A），--palette list 列出全部")
+    ap.add_argument("--images-first", action="store_true",
+                    help="散文模式：把截图卡提到正文卡前面（紧跟封面）")
+    ap.add_argument("--images-title", default="",
+                    help="覆盖图卡标题（默认用所属章节名）")
     args = ap.parse_args()
+
+    if args.palette.lower() == "list":
+        for k, v in PALETTES.items():
+            print(f'{k}  bg={v["bg"]}  fg={v["fg"]}  accent={v["acc"]}')
+        return
+    key = args.palette.upper()
+    if key not in PALETTES:
+        sys.exit(f"没有配色 {args.palette}，可选：{''.join(PALETTES)}（或 --palette list）")
+    CSS = css_for(PALETTES[key])
 
     bundle = REPO / "content" / "posts" / args.post
     md = bundle / "index.md"
@@ -468,6 +589,14 @@ def main() -> None:
         fm, cards = parse_prose(md)
         if not cards:
             sys.exit("没解析到卡片内容")
+        with_title = args.images_title
+        if with_title:
+            for c in cards:
+                if c["type"] == "gal":
+                    c["title"] = with_title
+        if args.images_first:
+            cards = ([c for c in cards if c["type"] == "gal"]
+                     + [c for c in cards if c["type"] != "gal"])
         kicker = args.kicker or "星图与尘埃 · 记录"
         raw_title = args.cover_title or fm.get("title", "")
         title = raw_title if "<br>" in raw_title else esc(raw_title)
@@ -476,6 +605,11 @@ def main() -> None:
                 src = bundle / c["src"]
                 if src.exists():
                     shutil.copy(src, src_dir / c["flat"])
+            elif c["type"] == "gal":
+                for flat, it in zip(c["flat"], c["imgs"]):
+                    src = bundle / it["src"]
+                    if src.exists():
+                        shutil.copy(src, src_dir / flat)
         total = len(cards) + 1
         html = build_prose_html(fm, cards, title, kicker, total)
     (REPO / "public").mkdir(exist_ok=True)
