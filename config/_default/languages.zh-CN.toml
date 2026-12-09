@@ -39,13 +39,16 @@ title = "星图与尘埃 · Starmap & Dust"
       xiaohongshu = "https://www.xiaohongshu.com/user/profile/5db9813b000000000100940c"
 
     [[params.author.links]]
+      weibo = "https://weibo.com/u/5579052651"
+
+    [[params.author.links]]
       douyin = "https://www.douyin.com/user/MS4wLjABAAAAK3CbW0vnXiBZpvt2iddASRKlX13nYJXmDfaQUaiELf4INL-AMGmQlAY1j6O_2z9-"
 
     [[params.author.links]]
-      bilibili = "https://space.bilibili.com/361115341"
+      kuaishou = "https://www.kuaishou.com/profile/3xtivhvcjmikndq"
 
     [[params.author.links]]
-      weibo = "https://weibo.com/u/5579052651"
+      bilibili = "https://space.bilibili.com/361115341"
 
     [[params.author.links]]
       sep = "2"
