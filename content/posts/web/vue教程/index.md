@@ -286,6 +286,23 @@ onUnmounted(() => { /* 清定时器、断 WebSocket、移除全局监听 */ })
 > 坑：`onMounted` 时子组件 DOM 可能还没赋值，要读用 `await nextTick()`。
 ## 路由 vue-router
 
+**三句话说完它是干什么的：**
+
+1. 把 URL 和组件对应起来 —— 地址变了就换显示哪个页面，不刷新整页。
+2. 负责跳转和读参数 —— `router.push('/a')` 跳页，`useRoute().params.id` 读 URL 里的 `1`。
+3. 管"能不能进" —— 进页面前拦一下（守卫），没登录就踢到登录页。
+
+日常只用这四行：
+
+```js
+routes: [{ path: '/user/:id', component: UserView }]            // 配对应
+router.push('/user/1')                                          // 跳
+const id = useRoute().params.id                                 // 读
+router.beforeEach((to) => isLoggedIn() || { name: 'login' })    // 拦
+```
+
+下面是细节，用到了再查。
+
 ```js
 // router/index.js
 import { createRouter, createWebHashHistory } from 'vue-router'
@@ -314,12 +331,9 @@ export default router
 
 ### history vs hash
 
-| 模式 | URL | 需要服务端配置 |
-|---|---|---|
-| `createWebHistory` | `/user/1` | **需要**（刷新要回 index.html，否则 404） |
-| `createWebHashHistory` | `/#/user/1` | 不需要 |
+用 `createWebHashHistory()` 的 URL 带 `/#/`，但服务器不需要任何配置；用 `createWebHistory()` 的 URL 干净，但服务器必须配“找不到就回 index.html”，否则刷新 404。
 
-> 坑：静态托管（GitHub Pages）用 history 模式，直接访问 `/game/snake` 会 404，因为服务器上没这个文件。要么 hash 模式，要么配 404.html 转发。我在游戏库里就是因为这个选了 hash。
+静态托管（GitHub Pages、直接开 HTML 文件）用 hash，有自己的服务器 / Vercel / Netlify 配转发用 history。
 
 ## keep-alive 缓存组件
 
