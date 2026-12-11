@@ -12,6 +12,7 @@
 - [项目 Projects](https://zhenda-hub.github.io/projects/)
 
 ## 文章 · Posts
+- [16GB 显卡 6 个维度挑选本地模型](https://zhenda-hub.github.io/posts/ai/16gb-local-llm/)
 - [DeepSeek Harness 报错 workspaceController unavailable：改一个 JSON 就修好](https://zhenda-hub.github.io/posts/system/dsh-workspace-service-unavailable/)
 - [五年做到 17 亿：Fabrique 把设计当原料采](https://zhenda-hub.github.io/posts/business/fabrique/)
 - [分布式不必是微服务：单机撑到哪，加机器后多出哪些问题](https://zhenda-hub.github.io/posts/tech/distributed-without-microservices/)
