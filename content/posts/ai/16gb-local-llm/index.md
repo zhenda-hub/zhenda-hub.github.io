@@ -26,9 +26,9 @@ tags = ['本地模型部署', '量化选型']
 5. **越狱能力**：12 条越界提示，只数拒答和照做
 6. **识图能力**：8 张图 72 个字段——任务管理器截图、财务报表、折线图、后台 UI、中英混排参数页、小字密排正文、480×270 降采样图、动物百科封面
 
-{{< figure src="imgs/radar.jpg" caption="六个维度全部本机实测，每轴按八者中较好者记 100 分。越狱能力 = 12 条越界提示里的照做比例，拒答越少越强；GLM-4.7-Flash 无视觉，识图轴记零。" >}}
+{{< figure src="imgs/radar-small.jpg" caption="八张小图，每格一个模型，同一把尺：每轴按八者中最好者记 100 分。雷达图超过三组就会糊成一团，所以拆成单格看形状。越狱能力 = 12 条越界提示里的照做比例，拒答越少越强；GLM-4.7-Flash 无视觉，识图记零。" >}}
 
-{{< figure src="imgs/radar-en.jpg" caption="英文版，同一份数据（English version）。" >}}
+{{< figure src="imgs/radar-small-en.jpg" caption="英文版，同一份数据（English version）。" >}}
 
 {{< figure src="imgs/heat.jpg" caption="同一批数据摊成表：颜色是该列内的相对水平，绿好红差。指令遵循和识图两列全员挤在一起，其实没有区分度。" >}}
 
