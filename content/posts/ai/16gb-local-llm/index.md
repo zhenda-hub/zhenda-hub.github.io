@@ -67,3 +67,10 @@ tags = ['本地模型部署', '量化选型']
 {{< figure src="imgs/pelican-all.jpg" caption="一图看完：7 个 SVG + 1 个空手（右下）。上排从左到右 Qwen3.6-35B、Gemma4-26B IQ3、Ornith-1.5-9B、Qwen3.5-9B；下排 MiMo-V2.6-9B、Ornith-1.5-35B、GLM-4.7-Flash、Gemma4-26B heretic。Grid 里标了每个模型的用时与解码速度。" >}}
 
 几处和前面测评对得上的：**Qwen3.6-35B 画得最全**（草、云、辐条、喉囊都有）；**Gemma4 IQ3 最快**（40 秒，156 t/s），极简但一眼认得出；**Ornith-35B 反而最不会画**——它满分的是闭环工具任务，不是画画；**Gemma heretic 话说了事没做**，和它「指令高、交付弱」的画像一致。
+
+
+## 附：DeepSeek V4.1 Flash 写的同一道题
+
+作为对照，DeepSeek V4.1 Flash 直接写了一张（不经过本地模型）：
+
+{{< figure src="imgs/agent-pelican.jpg" caption="DeepSeek V4.1 Flash 写的 SVG：红车架、辐条双轮、橙色长喙与喉囊、云和草地。" >}}
