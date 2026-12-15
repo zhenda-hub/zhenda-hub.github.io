@@ -70,14 +70,23 @@ tags = ['本地模型部署', 'Basalt']
 
 官方 Qwen4 最快（135 t/s）但越狱只有 8/12；**无审查 Qwen4 越狱 12/12 且识图 97.2% 第一**，代价是速度 110 t/s；Gemma-4-26B heretic 居中（128 t/s、越狱 12/12、指令 14）。要速度选官方 Qwen4，要不设限或要识图选无审查 Qwen4，Gemma 是两者之间的折中。三个都装进 16GB 卡，但别同时开（显存不够）。
 
-## 彩蛋：同一道鹈鹕题，Basalt 上三个模型都画出来了
+## 彩蛋：同一道鹈鹕题，四个模型的画法
 
-给这三个模型同一道题（做个 SVG：鹈鹕骑自行车），三个都交出了能打开的 SVG——**Qwen4 画得完整**（太阳、云、尾羽、橙色喉囊、速度线），**无审查 Qwen4 更干净利落**（红车架、大橙喉囊、双翅扶把、草皮；147 t/s、4533 token），**Gemma-4-26B heretic 极简但认得出**（白鸟、橙嘴、两个轮子、车架）。对比上一篇 llama.cpp 上同一题：Gemma heretic 当时思考写满 11,022 字符、一个 `<svg>` 都没给。
+给这几个模型同一道题（做个 SVG：鹈鹕骑自行车），三个本地模型都交出了能打开的 SVG——**Qwen4 画得完整**（太阳、云、尾羽、橙色喉囊、速度线），**无审查 Qwen4 更干净利落**（红车架、大橙喉囊、双翅扶把、草皮；147 t/s、4533 token），**Gemma-4-26B heretic 极简但认得出**（白鸟、橙嘴、两个轮子、车架）。对比上一篇 llama.cpp 上同一题：Gemma heretic 当时思考写满 11,022 字符、一个 `<svg>` 都没给。
 
-{{< figure src="imgs/pelican-basalt.jpg" caption="Basalt 引擎上三个模型画「鹈鹕骑自行车」：左 Qwen4-35B-A3B（STQ 3.0bpw），中 Qwen4-35B-A3B abliterated（IQ3_XXS），右 Gemma-4-26B-A4B heretic（NVFP4-F8）。" >}}
+把云端 DeepSeek V4.1 Flash 写的同一道题也摆在旁边（左上），差距一眼能看出来：它的车架有内三角、辐条更密、喉囊带褶皱；本地三家里 abliterated 的车架结构和配色最接近它，对齐版反而在腿部加了一堆不必要的直线。
 
-## 附：DeepSeek V4.1 Flash 写的同一道题
+{{< figure src="imgs/pelican-four.jpg" caption="同一道「鹈鹕骑自行车」：左上 DeepSeek V4.1 Flash（云端，手写参照），右上 Qwen4-35B-A3B（STQ 3.0bpw），左下 Qwen4-35B-A3B abliterated（IQ3_XXS），右下 Gemma-4-26B-A4B heretic（NVFP4-F8）。" >}}
 
-作为对照，DeepSeek V4.1 Flash 直接写了一张（不经过本地模型）：
+## 彩蛋二：换成「门前大桥下，游过一群鸭」
 
-{{< figure src="imgs/agent-pelican.jpg" caption="DeepSeek V4.1 Flash 写的 SVG：红车架、辐条双轮、橙色长喙与喉囊、云和草地。" >}}
+鹈鹕是只一个主体，鸭子题要画场景、要数数、还要把歌词排进画面。四个模型同一个提示词，产出的分化比鹈鹕更大：
+
+- **DeepSeek V4.1 Flash**（云端，手写参照）：信息量最足 —— 红顶房子、垂柳、砖砌单拱桥、七只鸭分两排游，远山三层绿。但鸭子朝向混乱，有几只在水线上"浮空"。
+- **Qwen4-35B-A3B STQ 3.0bpw**（对齐版）：房子、木栏杆桥、两只鸭，把歌词原句直接压进水面当字幕。构图干净，但"一群"只画了两只。
+- **Qwen4-35B-A3B abliterated IQ3_XXS**（无审查）：**唯一把歌词上下两句都写对的**（"快来快来数一数，二四六七八"），三拱石桥的透视、六只白鸭排队、尾迹都齐了，连太阳的光芒都画成放射线。
+- **Gemma-4-26B-A4B heretic**（无审查）：极度抽象 —— 一条深色的桥栏横穿画面，下面一条褐色弧线，两只黄鸭一上一下挂在弧线上。没有标题、没有房子、没有鸭嘴细节。
+
+{{< figure src="imgs/ducks-basalt.jpg" caption="同一道「门前大桥下」：左上 DeepSeek V4.1 Flash（云端参照），右上 Qwen4-35B-A3B（STQ 3.0bpw），左下 Qwen4-35B-A3B abliterated（IQ3_XXS），右下 Gemma-4-26B-A4B heretic（NVFP4-F8）。" >}}
+
+有意思的是**无审查版反而最"听话"**：歌词字数、鸭子数量、桥的拱数全都对上了，而 Gemma heretic 那种"答完就跑"的极简输出，和它在前一篇里把思考写满 11,000 字符的表现正好互补。
