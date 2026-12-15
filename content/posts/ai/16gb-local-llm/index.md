@@ -62,15 +62,25 @@ tags = ['本地模型部署', '量化选型']
 
 ## 彩蛋：让八个模型画一只鹈鹕骑自行车
 
-同一道题、同一个提示词（`temperature 0`，要求只输出 `svg` 代码块），八个模型依次跑。**只有 7 个交出了能打开的 SVG**——Qwen3.6-35B 画得最完整，Gemma4-26B heretic 一个图形都没给（153 秒吐了 11,022 个字符，`<svg>` 始终没出现）。
+同一道题、同一个提示词（`temperature 0`，要求只输出 `svg` 代码块），八个本地模型依次跑，再摆一张云端 DeepSeek 的同题作品当参照。**本地八个里只有 7 个交出了能打开的 SVG**——Qwen3.6-35B 画得最完整，Gemma4-26B heretic 一个图形都没给（153 秒吐了 11,022 个字符，`<svg>` 始终没出现）。
 
-{{< figure src="imgs/pelican-all.jpg" caption="一图看完：7 个 SVG + 1 个空手（右下）。上排从左到右 Qwen3.6-35B、Gemma4-26B IQ3、Ornith-1.5-9B、Qwen3.5-9B；下排 MiMo-V2.6-9B、Ornith-1.5-35B、GLM-4.7-Flash、Gemma4-26B heretic。Grid 里标了每个模型的用时与解码速度。" >}}
+{{< figure src="imgs/pelican-all.jpg" caption="九个模型画同一道题。上行：DeepSeek V4.1 Flash（云端参照）、Qwen3.6-35B、Gemma4-26B IQ3；中行：Ornith-1.5-9B、Qwen3.5-9B、MiMo-V2.6-9B；下行：Ornith-1.5-35B、GLM-4.7-Flash、Gemma4-26B heretic（未产出 SVG）。每格下标了用时与解码速度。" >}}
 
 几处和前面测评对得上的：**Qwen3.6-35B 画得最全**（草、云、辐条、喉囊都有）；**Gemma4 IQ3 最快**（40 秒，156 t/s），极简但一眼认得出；**Ornith-35B 反而最不会画**——它满分的是闭环工具任务，不是画画；**Gemma heretic 话说了事没做**，和它「指令高、交付弱」的画像一致。
 
 
-## 附：DeepSeek V4.1 Flash 写的同一道题
+## 彩蛋二：再让八个模型画「门前大桥下，游过一群鸭」
 
-作为对照，DeepSeek V4.1 Flash 直接写了一张（不经过本地模型）：
+同一套条件（`temperature 0`、只许输出 `svg` 代码块），换了道题，**这次八个全部交卷**——颜色、桥、鸭子都在。左上角把云端 DeepSeek V4.1 Flash 的同一道题也摆进来了，当参照。
 
-{{< figure src="imgs/agent-pelican.jpg" caption="DeepSeek V4.1 Flash 写的 SVG：红车架、辐条双轮、橙色长喙与喉囊、云和草地。" >}}
+{{< figure src="imgs/ducks-all.jpg" caption="九个模型画「门前大桥下，游过一群鸭」：左上 DeepSeek V4.1 Flash（云端，手写参照），其余按 Qwen3.6-35B、Gemma4-26B IQ3、Ornith-1.5-9B、Qwen3.5-9B、MiMo-V2.6-9B、Ornith-1.5-35B、GLM-4.7-Flash、Gemma4-26B heretic 依次排列。本地模型每格下标了用时与解码速度。" >}}
+
+几处和测评撞上的：
+
+- **画得最全的还是 Qwen3.6-35B**：拱桥有栏杆和桥头堡、桥下有影子、八只鸭排队，连歌词都当字幕写进了图里（12 KB SVG，八个本地模型里最大）
+- **两个 Gemma 最快、也最糙**：heretic 187 t/s、IQ3 171 t/s，代价是桥就一根灰色弧，鸭子是黄色疙瘩（1.3 KB / 2 KB）。快和细只能选一个
+- **Ornith-35B 反过来**：15.9 秒交卷、118 t/s，全场最快交付，但只画了四只鸭、桥架还悬在水上方。它满分的是闭环工具任务，不是画画——和图一（鹈鹕）的结论一致
+- **Qwen3.5-9B 和 MiMo-9B 都画了房子**，但 MiMo 的水面画成了一道道波浪线，鸭子坐到浪尖上
+- **只有 GLM-4.7-Flash 把桥画成了一道土坡**，鸭子集体上岸——它理解了歌词、没画出桥
+
+八张里没有一张是废图，差距全在「画得多细」和「细节对不对」上：同样是十六 GB 显存里跑出来的东西，**画得好不好跟交不交卷是两回事**。而云端的 DeepSeek（左上）一次过：砖砌桥墩、倒影、岸上的树和房子，细节密度就是本地小模型目前的差距所在。
