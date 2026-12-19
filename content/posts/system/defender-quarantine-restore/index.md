@@ -6,7 +6,7 @@ date = 2026-11-24T19:38:00+08:00
 draft = false
 toc = true
 series = ['system']
-tags = ['隔离文件还原', '文件误杀']
+tags = ['隔离文件还原', '文件误杀', 'Windows']
 featureimage = "featured.webp"
 +++
 
