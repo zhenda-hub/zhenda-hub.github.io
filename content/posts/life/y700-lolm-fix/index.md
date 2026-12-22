@@ -312,6 +312,44 @@ echo 1 > /sys/kernel/tracing/events/sched/sched_blocked_reason/enable
 | 存储性能 | 136 GB 空余 | 排除 |
 | 屏幕刷新率 | 60 Hz 改 165 Hz 后依然卡 | 排除 |
 
+## 附录三：换用 UnityFix —— 从源头让 Unity 不绑核
+
+前面那套是用户态轮询：每 5 秒 `taskset -a -p ff $PID` 一次，把被绑错的线程改回来。后来换成了 [UnityFix](https://github.com/LeanxModulostk/UnityFix)（Magisk 模块）——**不是绑错了再改，而是让 Unity 一开始就不绑**。
+
+### 原理：内核钩子把「最高频率」抹平
+
+UnityFix 不碰游戏，只写两个内核参数（Qualcomm WALT 调度）：
+
+```
+/proc/sys/walt/sched_lib_name        = "libunity.so, libfb.so"
+/proc/sys/walt/sched_lib_mask_force  = 255
+```
+
+内核 `sched/walt/fixup.c` 里的钩子：
+
+```c
+static void android_rvh_show_max_freq(struct cpufreq_policy *policy, unsigned int *max_freq)
+{
+    if (!(BIT(policy->cpu) & sched_lib_mask_force)) return;
+    if (is_sched_lib_based_app(current->pid))      // 进程加载了 sched_lib_name 里的库
+        *max_freq = cpuinfo_max_freq_cached << 1;   // 最高频率翻倍上报
+}
+```
+
+加载了 `libunity.so` 的进程去读 `cpufreq` 时，各 cluster 上报的最高频率被翻倍成同一个值 → Unity 那套按 `cpuinfo_max_freq` 选大核的启发式就失效了 → 不再把线程全钉到 cpu6/cpu7。
+
+### 实测（Y700 四代，lolm 前台）
+
+| | 旧方案：taskset 轮询 | UnityFix：内核钩子 |
+| --- | --- | --- |
+| 关键线程可用的核 | 0-7（全 8 核） | **2-7（6 核）** |
+| 生效时机 | 线程建好后，最多等 5 秒被轮询改回 | 线程创建时就读到“各核一样快”，**无窗口** |
+| 常驻开销 | daemon 进程，每 5 秒轮询一次 | **无进程**，写一次 sysctl 到重启前一直有效 |
+| 会不会失效 | 重启后 PID 复用 → `service.sh` 误判已在跑，daemon 没起来（踩过） | 没有进程可死，没有 pid 文件可错 |
+| 作用范围 | 只有 `com.tencent.lolm` | 所有加载 `libunity.so` 的 Unity 应用 |
+
+**为什么是 2-7 不是 0-7**：Unity 仍要把核分成 big / little（官方文档：容量 ≥ 最慢核 2 倍才算 big）。频率被抹平后它不再把 6-7 当 big 核；被排除的 cpu0-1 跟 cpu2-5 同频同容量（都是 792），所以实际没损失——原来 10 条关键线程挤 2 颗核，现在能跑 6 颗。
+
 ## 这次排查踩过的坑
 
 1. **`MemFree` ≠ `MemAvailable`**。前者几乎永远是几百 MB，不能用来判断内存不足。这次看到 `MemFree: 142M` 差点误判，实际 `MemAvailable` 是 2.9 GB。
