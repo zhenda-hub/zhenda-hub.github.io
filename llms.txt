@@ -12,6 +12,7 @@
 - [项目 Projects](https://zhenda-hub.github.io/projects/)
 
 ## 文章 · Posts
+- [个人 Token 消耗排行：四个公开榜单](https://zhenda-hub.github.io/posts/ai/token-usage-leaderboards/)
 - [herdr-taskflow：让多个编码 Agent 同题竞争，Manager 只出报告](https://zhenda-hub.github.io/posts/ai/herdr-taskflow/)
 - [98 GB 模型、14 小时：16GB 显卡上 Basalt 只跑得动三个](https://zhenda-hub.github.io/posts/ai/basalt-benchmark/)
 - [16GB 显卡 6 个维度挑选本地模型](https://zhenda-hub.github.io/posts/ai/16gb-local-llm/)
