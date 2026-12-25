@@ -1,0 +1,33 @@
+标题：榜首月烧 8166 亿 token
+
+正文（约 190 字）：
+个人 Token 消耗排行，榜首一个月 816.6B tokens——早就到了千亿级。
+
+四个还在更新的公开榜：Tokscale、Tokens CLI、Vibe Usage、tokenmaxxing，数据都是本地 CLI 上报、公价折算，不是真实账单。
+
+黎曼猜想：官方没公布 token 消耗；成品估算约 11 亿 tokens（1737 万行 Lean + 25 万页手稿）。按月摊：11 亿 ÷ 6 周 × 4.33 ≈ 7.9 亿输出/月；按 agent 94:1 ≈ 745 亿输入/月，合计约 750 亿 tokens/月（只算成品）。
+
+顺带提醒：网传“$605K 证明黎曼猜想”是个人比价站的拍脑袋估算，别信。
+
+#Token消耗 #AI编程 #ClaudeCode #大模型 #黎曼猜想
+
+
+—— 备选（更结论向，约 110 字）——
+
+标题：个人 Token 消耗排行
+
+四个还在更新的公开榜：Tokscale、Tokens CLI、Vibe Usage、tokenmaxxing。榜首月消耗千亿级，数据来自本地 CLI 上报。
+
+黎曼猜想：官方没公布 token 消耗；成品估算约 11 亿 tokens，摊到每月约 750 亿 tokens（含按 94:1 推算的输入）。
+
+#Token消耗 #AI编程 #大模型
+
+
+—— 发布顺序 ——
+1. 封面 01.png（个人 Token 消耗排行 / 榜首月烧 8166 亿）
+2. 02–06 依次上传：02 榜单 → 03 榜上都有谁 → 04 榜外的牛人 → 05 输入是输出的几倍 → 06 谨防上当
+3. 07 是互动卡（你的 token 消耗达标了吗），放最后
+
+—— 重新生成 ——
+python scripts/export-cards.py --post ai/token-usage-leaderboards --mode prose --kicker "AI · Token 消耗" --cover-title "个人 Token<br><em>消耗排行</em><br>榜首月烧 8166 亿"
+（卡片要点版由正文改写而来，跑完脚本后正文已还原）
