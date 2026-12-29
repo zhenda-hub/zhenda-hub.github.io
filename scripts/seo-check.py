@@ -4,7 +4,7 @@
 
 用法:
   python scripts/seo-check.py            # 检查本地 public/ 构建产物
-  python scripts/seo-check.py --live     # 检查线上站点 https://zhenda-hub.github.io
+  python scripts/seo-check.py --live     # 检查线上站点 https://zhenda-hub.pages.dev
 
 每次迭代博客后跑一遍：本地构建 -> 推送 -> --live 复查。
 """
@@ -15,7 +15,7 @@ import re
 import urllib.request
 from urllib.parse import unquote
 
-BASE = "https://zhenda-hub.github.io"
+BASE = "https://zhenda-hub.pages.dev"
 PUB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public")
 AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-Web",
            "anthropic-ai", "PerplexityBot", "Google-Extended", "CCBot", "cohere-ai",
@@ -68,7 +68,7 @@ def main():
     # 2. llms.txt
     try:
         llms = get_text("/llms.txt", live)
-        links = len(re.findall(r"https://zhenda-hub\.github\.io/posts/", llms))
+        links = len(re.findall(rf"{re.escape(BASE)}/posts/", llms))
         check("llms.txt 双语 + 文章清单", "中文为主" in llms and links > 50, f"{links} 个文章链接")
     except Exception as e:
         check("llms.txt", False, str(e))

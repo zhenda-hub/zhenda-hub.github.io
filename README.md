@@ -2,10 +2,12 @@
 
 a project to generate my blog
 
-## github actions
+## 部署（Cloudflare Pages）
 
-- <https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site>
-- <https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site>
+- 线上地址：<https://zhenda-hub.pages.dev>
+- 构建命令：`bash scripts/gen-prod-params.sh && hugo --minify --environment production && python3 scripts/seo-check.py --summary`
+- 输出目录 `public`，环境变量 `HUGO_VERSION=0.165.0` + Firebase 7 项（见 `CLAUDE.md` 部署段）
+- GitHub Actions 不再部署，GitHub Pages 已停用
 
 ## 静态博客工具
 

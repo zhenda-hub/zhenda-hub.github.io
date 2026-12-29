@@ -282,4 +282,11 @@ Hugo 把正文图压进栏宽（约 800px）。**画布画得越大、字号越�
 
 ## 部署
 
-push 到 `main` / `premium-design` 触发 `.github/workflows/gh-pages.yml`，Hugo 0.165.0 构建后发布 GitHub Pages；CI 里先 `git submodule update --init`。taxonomy：categories / tags / series；另有 Giscus 评论、搜索、Mermaid。
+Cloudflare Pages（项目名 `zhenda-hub`，线上 `https://zhenda-hub.pages.dev`），push `main` 自动构建，其它分支自动出预览。Pages 配置：
+
+- 构建命令：`bash scripts/gen-prod-params.sh && hugo --minify --environment production && python3 scripts/seo-check.py --summary`
+- 输出目录：`public`；环境变量 `HUGO_VERSION=0.165.0`
+- Firebase 6 个值填在 Pages 环境变量（`FIREBASE_API_KEY` / `AUTH_DOMAIN` / `PROJECT_ID` / `STORAGE_BUCKET` / `MESSAGING_SENDER_ID` / `APP_ID` / `MEASUREMENT_ID`），由 `scripts/gen-prod-params.sh` 现写 `config/production/params.toml`
+- `.github/workflows/` 已无部署 workflow；GitHub Pages 已停用
+
+taxonomy：categories / tags / series；另有 Giscus 评论、搜索、Mermaid。

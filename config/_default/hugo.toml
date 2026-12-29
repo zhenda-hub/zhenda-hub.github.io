@@ -1,5 +1,5 @@
 # -- Site Configuration --
-baseURL = "https://zhenda-hub.github.io/"
+baseURL = "https://zhenda-hub.pages.dev/"
 defaultContentLanguage = "zh-CN"
 theme = "blowfish"
 enableRobotsTXT = true
