@@ -11,15 +11,15 @@ showComments = false
 
 ## 在线项目
 
-- **[游戏库 · my-2048-cc](https://zhenda-hub.github.io/my-2048-cc/)** —— Vite 构建的网页小游戏合集，2048 打头，浏览器直接玩。
+- **[游戏库 · my-2048-cc](https://zhenda-games.pages.dev/)** —— Vite 构建的网页小游戏合集，2048 打头，浏览器直接玩。
 
 - **[铁馆指南 · fitness](https://zhenda-hub.github.io/fitness/)** —— 增肌减脂训练手册：动作示范、训练计划、饮食建议。
 
-- **[NAS 世界 · my-docker-files](https://zhenda-hub.github.io/my-docker-files/)** —— 自建 NAS 的 Docker 编排、镜像清单与踩坑记录，跟着做能复刻一套。
+- **[NAS 世界 · my-docker-files](https://zhenda-docker.pages.dev/)** —— 自建 NAS 的 Docker 编排、镜像清单与踩坑记录，跟着做能复刻一套。
 
-- **[AI 笔记 · ai-note](https://zhenda-hub.github.io/ai-note/)** —— 面向初学者的 AI 学习笔记：Prompt 工程、vibe coding、数学基础。
+- **[AI 笔记 · ai-note](https://zhenda-ai.pages.dev/)** —— 面向初学者的 AI 学习笔记：Prompt 工程、vibe coding、数学基础。
 
-- **[英语笔记 · english-note](https://zhenda-hub.github.io/english-note/)** —— 英语学习笔记：语音词汇、语法、阅读写作。
+- **[英语笔记 · english-note](https://zhenda-english.pages.dev/)** —— 英语学习笔记：语音词汇、语法、阅读写作。
 
 ## 桌面 / 工具
 

@@ -8,4 +8,4 @@ tags = []
 featureimage = "featured.webp"
 +++
 
-[english-note](https://zhenda-hub.github.io/english-note/)
+[english-note](https://zhenda-english.pages.dev/)

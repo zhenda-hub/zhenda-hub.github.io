@@ -8,9 +8,9 @@ series = ['ai']
 tags = ['大模型技术']
 featureimage = "featured.webp"
 +++
-https://zhenda-hub.github.io/ai-note/
+https://zhenda-ai.pages.dev/
 
-<!--[https://zhenda-hub.github.io/ai-note/](https://zhenda-hub.github.io/ai-note/)-->
+<!--[https://zhenda-ai.pages.dev/](https://zhenda-ai.pages.dev/)-->
 
 
 

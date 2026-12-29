@@ -19,7 +19,7 @@ featureimage = "featured.jpg"
 <img class="grid-w50" src="imgs/11-over.jpg" alt="结算页：湘江未渡 · 401 里 · 第 6 天">
 {{< /gallery >}}
 
-《长征 3D 跑酷》：<https://zhenda-hub.github.io/my-2048-cc/>
+《长征 3D 跑酷》：<https://zhenda-games.pages.dev/>
 
 左右换道，上划起跳，下划滑铲。尖桩只能换道躲，跳没用；横枝只能伏身，换道也没用；只有石头、木箱、陷坑才需要跳。
 

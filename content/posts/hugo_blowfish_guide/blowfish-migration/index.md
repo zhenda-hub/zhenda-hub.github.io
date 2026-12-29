@@ -68,7 +68,7 @@ config/_default/
 ### hugo.toml
 ```toml
 theme = "blowfish"
-baseURL = "https://zhenda-hub.github.io/"
+baseURL = "https://zhenda-hub.pages.dev/"
 outputs.home = ["HTML", "RSS", "JSON"]  # 搜索必需
 ```
 
