@@ -1,0 +1,26 @@
+name: Legacy blog redirects
+on:
+  push:
+    branches: [main]
+    paths: [.github/redirects.py, .github/workflows/legacy-pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  redirect:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate redirects for previously published pages
+        run: |
+          git fetch --depth=1 --filter=blob:none origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
+          python3 .github/redirects.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _redirects
+      - uses: actions/deploy-pages@v4
