@@ -61,8 +61,9 @@ title = "星图与尘埃 · Starmap & Dust"
       rss = "/index.xml"
 
   # 赞助入口：只给文末按钮用，不进制报头（也就不进 schema sameAs）
-  # 留空 = 不渲染按钮。拿到账户后填 https://paypal.me/用户名
+  # 启用文章打赏组件。关闭后可选用下方 PayPal 链接。
   [params.tip]
+    enabled = true
     paypal = ""
 
   [params.giscus]

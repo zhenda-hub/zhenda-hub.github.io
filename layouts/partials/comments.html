@@ -1,7 +1,20 @@
-{{- /* 文末赞助按钮：URL 在 languages.zh-CN.toml 的 params.tip.paypal 里 */ -}}
-{{- with site.Params.tip.paypal -}}
+{{- if and (eq .Section "posts") site.Params.tip.enabled -}}
   <div class="tip-wrap">
-    <a class="tip-btn" href="{{ . }}" target="_blank" rel="noopener noreferrer">☕ 请我喝杯咖啡</a>
+    <zhenda-donate accent="#945f11" heading="感谢阅读" description="如果这篇文章对你有帮助，欢迎请我喝杯咖啡。"></zhenda-donate>
+  </div>
+  <script type="module" async src="https://zhenda-donate.pages.dev/donate.js"></script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const donate = document.querySelector('.tip-wrap zhenda-donate');
+      const sync = () => donate.setAttribute('theme', root.classList.contains('dark') ? 'dark' : 'light');
+      sync();
+      new MutationObserver(sync).observe(root, { attributeFilter: ['class'] });
+    })();
+  </script>
+{{- else if site.Params.tip.paypal -}}
+  <div class="tip-wrap">
+    <a class="tip-btn" href="{{ site.Params.tip.paypal }}" target="_blank" rel="noopener noreferrer">☕ 请我喝杯咖啡</a>
   </div>
 {{- end -}}
 

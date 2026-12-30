@@ -108,3 +108,7 @@ TODO:
 
 - BuyMeACoffee
 - Advertisement
+
+## 打赏入口
+
+文章底部、评论前显示打赏按钮，开关为 languages.zh-CN.toml 中的 params.tip.enabled。验证时检查文章只有一个入口，首页和项目页无入口。 收款配置由独立的 [zhenda-donate](https://zhenda-donate.pages.dev/) 维护。
